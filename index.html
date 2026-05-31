@@ -406,7 +406,7 @@
     width: 100%;
   }
 
-  /* Cell E: Headline card (col-span 2) */
+  /* Card E: About Headline */
   .about-card-headline {
     grid-column: span 2;
     min-height: 280px;
@@ -425,7 +425,7 @@
     color: var(--accent-tangerine);
   }
 
-  /* Cell F: Counters (col-span 1) */
+  /* Card F: Stats counters */
   .about-card-stats {
     grid-column: span 1;
     min-height: 280px;
@@ -475,17 +475,130 @@
     margin-top: 2px;
   }
 
-  /* Cell G: Pipeline interactive map (col-span 3) */
-  .about-card-pipeline {
+  /* ─── EXPERTISE (FUNCTIONAL CAPABILITIES) ─── */
+  #expertise-section {
+    padding: 80px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .section-header {
+    max-width: 1300px;
+    width: 100%;
+    margin-bottom: 40px;
+  }
+  .section-label-main {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent-tangerine);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label-main::after {
+    content: '';
+    flex-grow: 1;
+    max-width: 80px;
+    height: 1px;
+    background: var(--text-dim);
+  }
+  .section-title-main {
+    font-size: clamp(24px, 3.5vw, 42px);
+    font-weight: 700;
+    margin-top: 12px;
+  }
+
+  .expertise-grid {
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 1300px;
+    width: 100%;
+  }
+
+  /* Card 1: Technical Packs Redesigned (Col-Span 2) */
+  .expertise-card-techpack {
+    grid-column: span 2;
+    min-height: 400px;
+    display: flex;
+    flex-direction: row;
+    gap: 32px;
+  }
+  .techpack-left-content {
+    width: 55%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+  }
+  .techpack-right-visual {
+    width: 45%;
+    height: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.02);
+    border-radius: 12px;
+    background: rgba(0,0,0,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .techpack-blueprint-svg {
+    width: 80%; height: 80%;
+    stroke: var(--text-dim);
+    stroke-width: 1.2;
+    fill: none;
+    opacity: 0.55;
+    transition: all 0.4s ease;
+  }
+  .expertise-card-techpack:hover .techpack-blueprint-svg {
+    stroke: var(--accent-tangerine);
+    opacity: 0.95;
+    transform: scale(1.04);
+  }
+
+  /* Card 2: E-Commerce Strategy (Col-Span 1) */
+  .expertise-card-ecommerce {
+    grid-column: span 1;
+    min-height: 400px;
+  }
+  .expertise-icon {
+    width: 48px; height: 48px;
+    background: rgba(255, 92, 35, 0.08);
+    border: 1px solid var(--accent-tangerine-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    box-shadow: 0 0 15px rgba(255, 92, 35, 0.05);
+    z-index: 2;
+  }
+  .expertise-card-title {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    z-index: 2;
+  }
+  .expertise-body {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    z-index: 2;
+  }
+
+  /* Card 3: Floor Coordination & Sync Timeline (Col-Span 3) */
+  .expertise-card-sync {
     grid-column: span 3;
+    min-height: 400px;
     padding: 40px;
-    min-height: 380px;
   }
   .pipeline-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 32px;
+    margin-bottom: 24px;
     z-index: 2;
   }
   .pipeline-title {
@@ -559,7 +672,7 @@
     border: 1px solid rgba(255, 255, 255, 0.03);
     border-radius: 12px;
     padding: 24px;
-    min-height: 120px;
+    min-height: 110px;
     z-index: 2;
     display: flex;
     flex-direction: column;
@@ -580,93 +693,6 @@
     font-size: 14px;
     line-height: 1.6;
     color: var(--text-muted);
-  }
-
-  /* ─── EXPERTISE SECTION ─── */
-  #expertise-section {
-    padding: 80px 40px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  .section-header {
-    max-width: 1300px;
-    width: 100%;
-    margin-bottom: 40px;
-  }
-  .section-label-main {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--accent-tangerine);
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .section-label-main::after {
-    content: '';
-    flex-grow: 1;
-    max-width: 80px;
-    height: 1px;
-    background: var(--text-dim);
-  }
-  .section-title-main {
-    font-size: clamp(24px, 3.5vw, 42px);
-    font-weight: 700;
-    margin-top: 12px;
-  }
-
-  .expertise-grid {
-    grid-template-columns: repeat(3, 1fr);
-    max-width: 1300px;
-    width: 100%;
-  }
-
-  .expertise-card {
-    min-height: 380px;
-    justify-content: flex-end;
-  }
-  .expertise-card::before {
-    content: attr(data-num);
-    position: absolute;
-    top: 20px; right: 28px;
-    font-family: var(--font-serif);
-    font-size: 100px;
-    line-height: 1;
-    font-style: italic;
-    color: rgba(255, 255, 255, 0.02);
-    user-select: none;
-    pointer-events: none;
-    transition: color 0.4s;
-  }
-  .expertise-card:hover::before {
-    color: rgba(255, 92, 35, 0.04);
-  }
-  .expertise-icon {
-    width: 48px; height: 48px;
-    background: rgba(255, 92, 35, 0.08);
-    border: 1px solid var(--accent-tangerine-glow);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    border-radius: 12px;
-    margin-bottom: 30px;
-    box-shadow: 0 0 15px rgba(255, 92, 35, 0.05);
-    z-index: 2;
-  }
-  .expertise-card-title {
-    font-size: 22px;
-    font-weight: 600;
-    margin-bottom: 12px;
-    z-index: 2;
-  }
-  .expertise-body {
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--text-muted);
-    z-index: 2;
   }
 
   /* ─── TOOLS & SPECS BENTO GRID ─── */
@@ -1342,9 +1368,14 @@
     .about-grid { grid-template-columns: 1fr 1fr; }
     .about-card-headline { grid-column: span 2; }
     .about-card-stats { grid-column: span 2; min-height: 200px; }
-    .about-card-pipeline { grid-column: span 2; }
 
-    .expertise-grid { grid-template-columns: 1fr 1fr; }
+    .expertise-grid { grid-template-columns: 1fr; }
+    .expertise-card-techpack { grid-column: span 1; flex-direction: column; min-height: auto; }
+    .techpack-left-content { width: 100%; height: auto; }
+    .techpack-right-visual { width: 100%; height: 260px; margin-top: 24px; }
+    .expertise-card-ecommerce { grid-column: span 1; }
+    .expertise-card-sync { grid-column: span 1; }
+    .pipeline-track { display: none; } /* Stacks flat on tablets too */
 
     .tools-grid { grid-template-columns: 1fr 1fr; }
     .tools-card-left { grid-column: span 2; min-height: 240px; }
@@ -1362,7 +1393,7 @@
 
   @media (max-width: 768px) {
     nav { padding: 16px 24px; }
-    .nav-links { display: none; } /* Mobile nav simplified */
+    .nav-links { display: none; }
     #hero-section { padding: 100px 20px 40px; }
     .hero-grid { grid-template-columns: 1fr; }
     .hero-card-headline { grid-column: span 1; min-height: 300px; }
@@ -1374,8 +1405,6 @@
     .about-grid { grid-template-columns: 1fr; }
     .about-card-headline { grid-column: span 1; }
     .about-card-stats { grid-column: span 1; }
-    .about-card-pipeline { grid-column: span 1; padding: 24px; }
-    .pipeline-track { display: none; } /* Hide interactive linear track on phone, simplify layout */
 
     #expertise-section { padding: 40px 20px; }
     .expertise-grid { grid-template-columns: 1fr; }
@@ -1525,15 +1554,90 @@
         </div>
       </div>
     </div>
+  </div>
+</section>
 
-    <!-- Card G: Interactive workflow map -->
-    <div class="bento-card about-card-pipeline reveal">
+<!-- EXPERTISE (FUNCTIONAL CAPABILITIES) -->
+<section id="expertise-section">
+  <div class="section-header">
+    <div class="section-label-main">Operational Core</div>
+    <h2 class="section-title-main">Functional Capabilities</h2>
+  </div>
+
+  <div class="bento-grid expertise-grid">
+    <!-- Card 1: Technical Packs (Col-Span 2) -->
+    <div class="bento-card expertise-card-techpack reveal">
+      <div class="card-glow"></div>
+      
+      <div class="techpack-left-content">
+        <div>
+          <div class="card-label"><span>05 //</span> Core Capability</div>
+          <h3 class="expertise-card-title">Technical Packs &amp; Patterns</h3>
+          <p class="expertise-body" style="margin-bottom: 20px">
+            Engineering blueprint-quality tech packs in Adobe Illustrator. Compiling highly exact seam layouts, sewing spec tolerances, and size-grading charts to eliminate factory misinterpretation.
+          </p>
+          <p class="expertise-body">
+            I build comprehensive, high-precision blueprints to bridge physical fabrics and design specs seamlessly.
+          </p>
+        </div>
+        <!-- High Contrast Action Button to open Shreyas's actual PDF patterns -->
+        <a href="Style Patterns [Recovered] copy.pdf" target="_blank" class="btn-primary" style="align-self: flex-start; margin-top: 24px; display: inline-flex; align-items: center; gap: 8px">
+          📐 View Style Patterns PDF
+        </a>
+      </div>
+
+      <div class="techpack-right-visual">
+        <!-- SVG schematic vector representing pattern drafting lines -->
+        <svg class="techpack-blueprint-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <!-- Grid mesh -->
+          <line x1="10" y1="10" x2="90" y2="10" stroke-dasharray="2 2" />
+          <line x1="10" y1="30" x2="90" y2="30" stroke-dasharray="2 2" />
+          <line x1="10" y1="50" x2="90" y2="50" stroke-dasharray="2 2" />
+          <line x1="10" y1="70" x2="90" y2="70" stroke-dasharray="2 2" />
+          <line x1="10" y1="90" x2="90" y2="90" stroke-dasharray="2 2" />
+          <line x1="10" y1="10" x2="10" y2="90" stroke-dasharray="2 2" />
+          <line x1="30" y1="10" x2="30" y2="90" stroke-dasharray="2 2" />
+          <line x1="50" y1="10" x2="50" y2="90" stroke-dasharray="2 2" />
+          <line x1="70" y1="10" x2="70" y2="90" stroke-dasharray="2 2" />
+          <line x1="90" y1="10" x2="90" y2="90" stroke-dasharray="2 2" />
+          
+          <!-- Outer Jacket Pattern cut shape -->
+          <path d="M 50 15 L 20 25 L 28 50 L 34 46 L 34 85 L 66 85 L 66 46 L 72 50 L 80 25 Z" />
+          <!-- Measurement annotation nodes -->
+          <circle cx="50" cy="15" r="2.5" fill="var(--accent-emerald)" />
+          <circle cx="34" cy="85" r="2.5" fill="var(--accent-emerald)" />
+          <circle cx="66" cy="85" r="2.5" fill="var(--accent-emerald)" />
+          <path d="M 30 89 L 70 89" stroke="var(--accent-emerald)" stroke-width="1" />
+          <!-- Arrows at ends -->
+          <path d="M 32 87 L 30 89 L 32 91" stroke="var(--accent-emerald)" fill="none" />
+          <path d="M 68 87 L 70 89 L 68 91" stroke="var(--accent-emerald)" fill="none" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Card 2: E-Commerce Strategy (Col-Span 1) -->
+    <div class="bento-card expertise-card-ecommerce reveal">
+      <div class="card-glow"></div>
+      <div class="expertise-icon">🛒</div>
+      <div class="card-label"><span>06 //</span> Digital Strategy</div>
+      <h3 class="expertise-card-title">E-Commerce Strategy</h3>
+      <p class="expertise-body">
+        Navigating marketplace metrics on Myntra, Ajio, Flipkart, and Shopify. Managing dynamic catalogs, digital shelf listings, attributes syncing, and conversion optimization benchmarks for men's apparel.
+      </p>
+    </div>
+
+    <!-- Card 3: Floor Coordination & Pre-Production Sync Timeline (Col-Span 3) -->
+    <div class="bento-card expertise-card-sync reveal">
       <div class="card-glow"></div>
       <div class="pipeline-header">
-        <span class="card-label" style="margin-bottom:0"><span>05 //</span> Workflow Coverage</span>
-        <span class="pipeline-title">Physical &amp; Digital Integration</span>
+        <span class="card-label" style="margin-bottom:0"><span>07 //</span> Floor Integration</span>
+        <span class="pipeline-title">Pre-Production &amp; Factory Sync Pipeline</span>
       </div>
+      <p class="expertise-body" style="max-width:700px; margin-bottom: 24px">
+        Bridging concepts and machines. Direct onsite auditing to ensure raw materials specs, sewing guides, and lead times map exactly to production schedules.
+      </p>
       
+      <!-- Interactive Pipeline Nodes -->
       <div class="pipeline-track">
         <div class="pipeline-line"></div>
         <div class="pipeline-line-fill" id="pipeline-progress"></div>
@@ -1557,46 +1661,6 @@
   </div>
 </section>
 
-<!-- EXPERTISE -->
-<section id="expertise-section">
-  <div class="section-header">
-    <div class="section-label-main">Operational Core</div>
-    <h2 class="section-title-main">Functional Capabilities</h2>
-  </div>
-
-  <div class="bento-grid expertise-grid">
-    <!-- Card 1 -->
-    <div class="bento-card expertise-card reveal" data-num="Ⅰ">
-      <div class="card-glow"></div>
-      <div class="expertise-icon">📐</div>
-      <h3 class="expertise-card-title">Technical Packs</h3>
-      <p class="expertise-body">
-        Engineering blueprint-quality tech packs in Adobe Illustrator. Documenting every seam layout, tolerance variance, stitch type, and construction instruction to safeguard design integrity.
-      </p>
-    </div>
-
-    <!-- Card 2 -->
-    <div class="bento-card expertise-card reveal" data-num="Ⅱ">
-      <div class="card-glow"></div>
-      <div class="expertise-icon">🛒</div>
-      <h3 class="expertise-card-title">E-Commerce Strategy</h3>
-      <p class="expertise-body">
-        Navigating marketplace metrics on Myntra, Ajio, Flipkart, and Shopify. Managing dynamic catalogs, digital shelf optimizations, and conversion performance for men's apparel.
-      </p>
-    </div>
-
-    <!-- Card 3 -->
-    <div class="bento-card expertise-card reveal" data-num="Ⅲ">
-      <div class="card-glow"></div>
-      <div class="expertise-icon">🔗</div>
-      <h3 class="expertise-card-title">Floor Coordination</h3>
-      <p class="expertise-body">
-        Bridging the gap between design concepts, raw-materials logistics, and machine operators. Direct onsite auditing to keep factory yields, lead times, and QC standards highly consistent.
-      </p>
-    </div>
-  </div>
-</section>
-
 <!-- TOOLS & SPECS -->
 <section id="tools-section">
   <div class="section-header">
@@ -1608,7 +1672,7 @@
     <!-- Left column title block -->
     <div class="bento-card tools-card-left reveal">
       <div class="card-glow"></div>
-      <div class="card-label"><span>06 //</span> Merchandising Specs</div>
+      <div class="card-label"><span>08 //</span> Merchandising Specs</div>
       <h3 class="tools-heading-styled">
         Constructed for <em>both</em> the sketch and the stitch.
       </h3>
@@ -1688,7 +1752,7 @@
     <!-- Right Column pills list -->
     <div class="bento-card tools-card-pills reveal">
       <div class="card-glow"></div>
-      <div class="card-label"><span>07 //</span> Tool Stack</div>
+      <div class="card-label"><span>09 //</span> Tool Stack</div>
       
       <div class="tools-stack">
         <div class="tools-cat-block">
@@ -1722,7 +1786,7 @@
     <!-- Bottom Counter section for skills -->
     <div class="bento-card tools-card-proficiency reveal">
       <div class="card-glow"></div>
-      <div class="card-label"><span>08 //</span> Skills Mastery</div>
+      <div class="card-label"><span>10 //</span> Skills Mastery</div>
       <span class="prof-title">Technical Index Breakdown</span>
       <div class="prof-slider-stack">
         <div class="prof-slider-stack-item">
@@ -2132,7 +2196,7 @@
   });
 
   // ─── 3D PARALLAX TILT EFFECT ───
-  document.querySelectorAll('.expertise-card, .tools-card-schematic, .techpack-card').forEach(card => {
+  document.querySelectorAll('.expertise-card, .tools-card-schematic, .techpack-card, .expertise-card-techpack, .expertise-card-ecommerce, .expertise-card-sync').forEach(card => {
     card.addEventListener('mousemove', (e) => {
       const rect = card.getBoundingClientRect();
       const x = e.clientX - rect.left;
@@ -2158,7 +2222,7 @@
     });
   });
 
-  // ─── INTERACTIVE WORKFLOW PIPELINE NODES ───
+  // ─── INTERACTIVE WORKFLOW PIPELINE NODES (Inside Floor Sync) ───
   const pipelineNodes = document.querySelectorAll('.pipeline-node');
   const pipelineFill = document.getElementById('pipeline-progress');
   const pipelinePanel = document.getElementById('pipeline-panel');
@@ -2243,7 +2307,7 @@
       name: "Sleeve Armhole Drop & Edge Stitch",
       val: "25.5 cm straight length line",
       tolerance: "+/- 0.30 cm",
-      desc: "Sewn using 5-thread safety flatlock overedge seam. Anchor point must utilize structural clear tape support overlay inside body fabric to prevent shoulder stretching."
+      desc: "Sewn using 5-thread safety flatlock overedge seam. Anchor point must utilize structural woven safety tape backing inside nylon face shell to prevent shoulder stretching."
     },
     chest: {
       name: "Chest Width (1\" Below Armhole Pit)",
