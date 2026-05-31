@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HP Shreyas — Production Merchandiser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0f0e0b;
+    --paper: #f5f0e8;
+    --cream: #ede8da;
+    --rust: #c8440f;
+    --rust-light: #e86030;
+    --sand: #d4c9b0;
+    --muted: #7a7060;
+    --white: #faf8f4;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Instrument Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--rust);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s, height 0.2s, background 0.2s;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--rust);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.12s ease, width 0.25s, height 0.25s;
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* NOISE TEXTURE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.4;
+  }
+
+  /* ─── NAVIGATION ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 52px;
+    z-index: 50;
+    mix-blend-mode: multiply;
+  }
+  .nav-logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px; letter-spacing: 0.12em;
+    color: var(--ink); text-transform: uppercase;
+  }
+  .nav-links { display: flex; gap: 36px; }
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--rust); }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 52px 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 28px;
+    display: flex; align-items: center; gap: 12px;
+    opacity: 0; animation: fadeUp 0.8s 0.2s forwards;
+  }
+  .hero-tag::before {
+    content: ''; display: block;
+    width: 32px; height: 1px;
+    background: var(--rust);
+  }
+
+  .hero-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(56px, 7vw, 96px);
+    line-height: 1.0;
+    color: var(--ink);
+    margin-bottom: 12px;
+    opacity: 0; animation: fadeUp 0.8s 0.35s forwards;
+  }
+  .hero-name em {
+    font-style: italic;
+    color: var(--rust);
+  }
+
+  .hero-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(20px, 2.8vw, 36px);
+    font-style: italic;
+    color: var(--muted);
+    margin-bottom: 48px;
+    opacity: 0; animation: fadeUp 0.8s 0.5s forwards;
+  }
+
+  .hero-desc {
+    max-width: 420px;
+    font-size: 15px; line-height: 1.75;
+    color: var(--muted);
+    opacity: 0; animation: fadeUp 0.8s 0.65s forwards;
+  }
+
+  .hero-cta {
+    margin-top: 52px;
+    display: flex; gap: 20px; align-items: center;
+    opacity: 0; animation: fadeUp 0.8s 0.8s forwards;
+  }
+  .btn-primary {
+    background: var(--rust);
+    color: var(--white);
+    padding: 14px 32px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.2s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--rust-light); transform: translateY(-2px); }
+  .btn-ghost {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--sand);
+    padding-bottom: 2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .btn-ghost:hover { color: var(--rust); border-color: var(--rust); }
+
+  .hero-right {
+    position: relative;
+    background: var(--cream);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .hero-right::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 48px,
+      var(--sand) 48px,
+      var(--sand) 49px
+    );
+    opacity: 0.4;
+  }
+
+  .hero-visual {
+    position: relative; z-index: 2;
+    text-align: center;
+    opacity: 0; animation: fadeIn 1.2s 0.6s forwards;
+  }
+  .hero-monogram {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(120px, 18vw, 240px);
+    line-height: 1;
+    color: var(--ink);
+    opacity: 0.06;
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    user-select: none;
+    white-space: nowrap;
+  }
+  .hero-badge {
+    width: 200px; height: 200px;
+    border: 1.5px solid var(--sand);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    gap: 6px;
+    position: relative; z-index: 3;
+  }
+  .hero-badge-main {
+    font-family: 'DM Serif Display', serif;
+    font-size: 42px;
+    color: var(--ink);
+  }
+  .hero-badge-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+    max-width: 120px;
+  }
+
+  .hero-location {
+    position: absolute; bottom: 40px; right: 52px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .hero-location::before {
+    content: '↓';
+    font-size: 14px;
+  }
+
+  /* ─── SECTION SHARED ─── */
+  section { padding: 120px 52px; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 60px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .section-label span {
+    color: var(--sand);
+    font-size: 10px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1; max-width: 80px;
+    height: 1px; background: var(--sand);
+  }
+
+  /* ─── ABOUT ─── */
+  #about {
+    background: var(--ink);
+    color: var(--white);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+  #about .section-label { color: var(--rust-light); }
+  #about .section-label::after { background: #2a2820; }
+
+  .about-heading {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 4vw, 56px);
+    line-height: 1.15;
+    color: var(--white);
+  }
+  .about-heading em { font-style: italic; color: var(--rust-light); }
+
+  .about-body { padding-top: 16px; }
+  .about-body p {
+    font-size: 16px; line-height: 1.85;
+    color: #b0a898;
+    margin-bottom: 28px;
+  }
+  .about-body p strong { color: var(--white); font-weight: 600; }
+
+  .about-stat-row {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: #2a2820;
+    border: 1px solid #2a2820;
+    margin-top: 48px;
+  }
+  .stat-cell {
+    background: var(--ink);
+    padding: 28px 24px;
+  }
+  .stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 42px;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-num em { font-style: italic; color: var(--rust-light); }
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ─── EXPERTISE ─── */
+  #expertise { background: var(--white); }
+  .expertise-intro {
+    max-width: 640px;
+    font-size: 18px; line-height: 1.8;
+    color: var(--muted);
+    margin-bottom: 80px;
+  }
+  .expertise-intro strong { color: var(--ink); font-weight: 600; }
+
+  .expertise-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: var(--sand);
+  }
+  .expertise-card {
+    background: var(--white);
+    padding: 44px 36px;
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .expertise-card:hover { background: var(--cream); }
+  .expertise-card::before {
+    content: attr(data-num);
+    font-family: 'DM Serif Display', serif;
+    font-size: 96px;
+    color: var(--sand);
+    position: absolute;
+    top: -10px; right: 20px;
+    line-height: 1;
+    transition: color 0.3s;
+    pointer-events: none;
+  }
+  .expertise-card:hover::before { color: var(--cream); }
+
+  .card-icon {
+    width: 44px; height: 44px;
+    background: var(--rust);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 28px;
+    font-size: 18px;
+  }
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    margin-bottom: 14px;
+    color: var(--ink);
+  }
+  .card-body {
+    font-size: 14px; line-height: 1.75;
+    color: var(--muted);
+  }
+
+  /* ─── TOOLS ─── */
+  #tools { background: var(--cream); }
+  .tools-layout { display: grid; grid-template-columns: 1fr 2fr; gap: 80px; align-items: start; }
+  .tools-heading {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(32px, 3.5vw, 48px);
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .tools-heading em { font-style: italic; color: var(--rust); }
+
+  .tools-right {}
+
+  .tool-category { margin-bottom: 48px; }
+  .tool-cat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--sand);
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+  }
+  .tool-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tool-pill {
+    background: var(--white);
+    border: 1px solid var(--sand);
+    padding: 8px 18px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--ink);
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tool-pill:hover {
+    background: var(--rust);
+    color: var(--white);
+    border-color: var(--rust);
+  }
+  .pill-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--rust);
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .tool-pill:hover .pill-dot { background: var(--white); }
+
+  .proficiency-table { margin-top: 60px; }
+  .prof-row {
+    display: grid;
+    grid-template-columns: 180px 1fr 120px;
+    align-items: center;
+    gap: 24px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--sand);
+  }
+  .prof-row:first-child { border-top: 1px solid var(--sand); }
+  .prof-category {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.1em;
+  }
+  .prof-tools { font-size: 13px; color: var(--ink); }
+  .prof-level {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 4px 12px;
+    text-align: center;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .level-advanced { background: var(--rust); color: var(--white); }
+  .level-intermediate { background: var(--sand); color: var(--ink); }
+
+  /* ─── CONTACT ─── */
+  #contact {
+    background: var(--ink);
+    min-height: 60vh;
+    display: flex; flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  #contact::before {
+    content: 'CONNECT';
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(100px, 20vw, 280px);
+    color: #1a1915;
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .contact-inner { position: relative; z-index: 2; }
+  .contact-pre {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--rust-light);
+    margin-bottom: 24px;
+  }
+  .contact-heading {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 5vw, 72px);
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+  .contact-heading em { font-style: italic; color: var(--rust-light); }
+  .contact-sub {
+    font-size: 15px; color: #7a7060;
+    margin-bottom: 52px;
+  }
+  .contact-links { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+  .contact-link {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--white);
+    text-decoration: none;
+    border: 1px solid #2a2820;
+    padding: 14px 32px;
+    transition: all 0.2s;
+  }
+  .contact-link:hover { background: var(--rust); border-color: var(--rust); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: #0a0908;
+    padding: 28px 52px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.15em;
+    color: #3a3830;
+    text-transform: uppercase;
+  }
+  .footer-right {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: #3a3830;
+    letter-spacing: 0.1em;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+
+  .reveal {
+    opacity: 0; transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--paper); }
+  ::-webkit-scrollbar-thumb { background: var(--sand); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    nav { padding: 20px 28px; }
+    .nav-links { gap: 20px; }
+    #hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    .hero-left { padding: 120px 28px 80px; }
+    section { padding: 80px 28px; }
+    #about { grid-template-columns: 1fr; gap: 48px; }
+    .expertise-grid { grid-template-columns: 1fr; }
+    .tools-layout { grid-template-columns: 1fr; gap: 40px; }
+    footer { flex-direction: column; gap: 8px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">HP Shreyas</div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#expertise">Expertise</a>
+    <a href="#tools">Tools</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <div class="hero-tag">Production Merchandiser · Bengaluru</div>
+    <h1 class="hero-name">HP<br><em>Shreyas</em></h1>
+    <p class="hero-title">Where design meets the factory floor.</p>
+    <p class="hero-desc">
+      Bridging creative vision and scalable production. I turn high-level ideas into garments you can hold — precise, on-spec, on time.
+    </p>
+    <div class="hero-cta">
+      <a href="#expertise" class="btn-primary">View My Work</a>
+      <a href="#contact" class="btn-ghost">Get in Touch</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-monogram">HPS</div>
+    <div class="hero-visual">
+      <div class="hero-badge">
+        <div class="hero-badge-main">HP</div>
+        <div class="hero-badge-sub">Production Merchandiser</div>
+      </div>
+    </div>
+    <div class="hero-location">Namma Bengaluru</div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-left">
+    <div class="section-label">About Me <span>01</span></div>
+    <h2 class="about-heading">Eliminating<br>the <em>guesswork</em><br>in manufacturing.</h2>
+    <div class="about-stat-row reveal">
+      <div class="stat-cell">
+        <div class="stat-num"><em>∞</em></div>
+        <div class="stat-label">Precision Focus</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">3<em>+</em></div>
+        <div class="stat-label">Years Experience</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">E<em>2E</em></div>
+        <div class="stat-label">Workflow Coverage</div>
+      </div>
+    </div>
+  </div>
+  <div class="about-body reveal">
+    <p>
+      Hi — I'm currently working at <strong>Headmost Lifestyle</strong>, a contemporary men's apparel brand. As a <strong>Production Merchandiser</strong>, I streamline the journey from fabric selection to garment construction.
+    </p>
+    <p>
+      I don't just visualize products; I build the blueprints for them. By balancing <strong>technical documentation (tech packs)</strong> with <strong>cross-departmental coordination</strong>, I ensure that every stakeholder — from designers to machine operators — is aligned.
+    </p>
+    <p>
+      My role is to eliminate the guesswork in manufacturing, ensuring quality and consistency at every stage of the digital and physical workflow.
+    </p>
+  </div>
+</section>
+
+<!-- EXPERTISE -->
+<section id="expertise">
+  <div class="section-label">Expertise <span>02</span></div>
+  <p class="expertise-intro reveal">
+    I bridge the gap between <strong>creative vision</strong> and scalable production. With a career built at the intersection of <strong>E-commerce strategy</strong> and garment manufacturing, I transform high-level ideas into production-ready reality.
+  </p>
+  <div class="expertise-grid">
+    <div class="expertise-card reveal" data-num="1">
+      <div class="card-icon">📐</div>
+      <h3 class="card-title">Technical Documentation</h3>
+      <p class="card-body">Engineering precision tech packs in Adobe Illustrator. Every seam, measurement, and construction detail — documented so nothing is lost in translation between design and production.</p>
+    </div>
+    <div class="expertise-card reveal" data-num="2">
+      <div class="card-icon">🛒</div>
+      <h3 class="card-title">E-Commerce Operations</h3>
+      <p class="card-body">From mastering men's apparel on Myntra, Ajio, Flipkart, and Shopify — I know how product data, imagery, and listings translate to digital shelf performance.</p>
+    </div>
+    <div class="expertise-card reveal" data-num="3">
+      <div class="card-icon">🔗</div>
+      <h3 class="card-title">Cross-Dept Coordination</h3>
+      <p class="card-body">Keeping designers, buyers, factory teams, and logistics aligned at every stage. I'm the connective tissue that ensures a concept becomes a consistent, quality garment.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TOOLS -->
+<section id="tools">
+  <div class="section-label">Tools I Know <span>03</span></div>
+  <div class="tools-layout">
+    <div class="tools-left reveal">
+      <h2 class="tools-heading">Built for<br><em>both</em> worlds.</h2>
+      <p style="margin-top: 24px; font-size: 15px; color: var(--muted); line-height: 1.75;">
+        Factory floor precision. Digital shelf strategy. One toolkit that spans them both.
+      </p>
+    </div>
+    <div class="tools-right">
+      <div class="tool-category reveal">
+        <div class="tool-cat-label">Design & Documentation</div>
+        <div class="tool-pills">
+          <div class="tool-pill"><span class="pill-dot"></span>Adobe Illustrator</div>
+          <div class="tool-pill"><span class="pill-dot"></span>Photoshop</div>
+          <div class="tool-pill"><span class="pill-dot"></span>Tech Packs</div>
+        </div>
+      </div>
+      <div class="tool-category reveal">
+        <div class="tool-cat-label">Marketplace & Analytics</div>
+        <div class="tool-pills">
+          <div class="tool-pill"><span class="pill-dot"></span>Myntra</div>
+          <div class="tool-pill"><span class="pill-dot"></span>Ajio Dashboards</div>
+          <div class="tool-pill"><span class="pill-dot"></span>Flipkart</div>
+          <div class="tool-pill"><span class="pill-dot"></span>Shopify</div>
+        </div>
+      </div>
+      <div class="tool-category reveal">
+        <div class="tool-cat-label">Office & Data</div>
+        <div class="tool-pills">
+          <div class="tool-pill"><span class="pill-dot"></span>Microsoft Excel</div>
+          <div class="tool-pill"><span class="pill-dot"></span>Microsoft Office</div>
+          <div class="tool-pill"><span class="pill-dot"></span>Canva</div>
+        </div>
+      </div>
+
+      <div class="proficiency-table reveal">
+        <div class="prof-row">
+          <div class="prof-category">Technical Design</div>
+          <div class="prof-tools">Adobe Illustrator, Tech Packs</div>
+          <div class="prof-level level-advanced">Advanced</div>
+        </div>
+        <div class="prof-row">
+          <div class="prof-category">Marketplace Ops</div>
+          <div class="prof-tools">Myntra, Ajio Dashboards, Excel</div>
+          <div class="prof-level level-advanced">Advanced</div>
+        </div>
+        <div class="prof-row">
+          <div class="prof-category">Visualization</div>
+          <div class="prof-tools">Photoshop, Digital Rendering</div>
+          <div class="prof-level level-intermediate">Intermediate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="contact-pre">Let's work together</div>
+    <h2 class="contact-heading">Have a project<br>in <em>mind?</em></h2>
+    <p class="contact-sub">Open to freelance, full-time opportunities, and collaborations.</p>
+    <div class="contact-links">
+      <a href="mailto:hpshreyas@example.com" class="contact-link">✉ Email Me</a>
+      <a href="https://linkedin.com" target="_blank" class="contact-link">LinkedIn</a>
+      <a href="https://instagram.com" target="_blank" class="contact-link">Instagram</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-name">HP Shreyas · Production Merchandiser</div>
+  <div class="footer-right">Namma Bengaluru © 2026</div>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animateCursor() {
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.14; ry += (my - ry) * 0.14;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => { cursor.style.width = '18px'; cursor.style.height = '18px'; });
+    el.addEventListener('mouseleave', () => { cursor.style.width = '10px'; cursor.style.height = '10px'; });
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => io.observe(r));
+</script>
+</body>
+</html>
