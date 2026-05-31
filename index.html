@@ -5,715 +5,1510 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HP Shreyas — Production Merchandiser</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-    --ink: #0f0e0b;
-    --paper: #f5f0e8;
-    --cream: #ede8da;
-    --rust: #c8440f;
-    --rust-light: #e86030;
-    --sand: #d4c9b0;
-    --muted: #7a7060;
-    --white: #faf8f4;
+    --bg-obsidian: #070708;
+    --bg-card: rgba(18, 18, 20, 0.55);
+    --bg-card-hover: rgba(26, 26, 30, 0.75);
+    --card-border: rgba(255, 255, 255, 0.05);
+    --card-border-hover: rgba(255, 92, 35, 0.2);
+    --accent-tangerine: #ff5c23;
+    --accent-tangerine-glow: rgba(255, 92, 35, 0.15);
+    --accent-emerald: #00e5a3;
+    --accent-emerald-glow: rgba(0, 229, 163, 0.2);
+    --accent-violet: #8e2de2;
+    --text-primary: #ffffff;
+    --text-muted: #8a8a93;
+    --text-dim: #5c5c64;
+    --font-sans: 'Outfit', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+    --font-serif: 'DM Serif Display', serif;
   }
 
   html { scroll-behavior: smooth; }
 
   body {
-    background: var(--paper);
-    color: var(--ink);
-    font-family: 'Instrument Sans', sans-serif;
+    background: var(--bg-obsidian);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
     overflow-x: hidden;
     cursor: none;
+    -webkit-font-smoothing: antialiased;
   }
 
-  /* CUSTOM CURSOR */
-  .cursor {
+  /* CUSTOM CANVAS CURSOR */
+  #pointer-canvas {
     position: fixed;
-    width: 10px; height: 10px;
-    background: var(--rust);
-    border-radius: 50%;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
     pointer-events: none;
     z-index: 9999;
-    transform: translate(-50%, -50%);
-    transition: width 0.2s, height 0.2s, background 0.2s;
   }
-  .cursor-ring {
-    position: fixed;
-    width: 36px; height: 36px;
-    border: 1.5px solid var(--rust);
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 9998;
-    transform: translate(-50%, -50%);
-    transition: transform 0.12s ease, width 0.25s, height 0.25s;
-  }
-  body:hover .cursor { opacity: 1; }
 
-  /* NOISE TEXTURE OVERLAY */
-  body::before {
-    content: '';
-    position: fixed; inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  /* NOISE OVERLAY */
+  .noise-overlay {
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
     pointer-events: none;
-    z-index: 100;
-    opacity: 0.4;
+    z-index: 999;
+    opacity: 0.75;
+  }
+
+  /* INTERACTIVE BG CANVAS */
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.45;
+  }
+
+  .grid-underlay {
+    position: fixed;
+    inset: 0;
+    background-size: 40px 40px;
+    background-image: 
+      linear-gradient(to right, rgba(255, 255, 255, 0.012) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.012) 1px, transparent 1px);
+    pointer-events: none;
+    z-index: -1;
   }
 
   /* ─── NAVIGATION ─── */
   nav {
     position: fixed; top: 0; left: 0; right: 0;
     display: flex; align-items: center; justify-content: space-between;
-    padding: 24px 52px;
-    z-index: 50;
-    mix-blend-mode: multiply;
+    padding: 20px 40px;
+    z-index: 100;
+    background: rgba(7, 7, 8, 0.45);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.02);
   }
   .nav-logo {
-    font-family: 'DM Mono', monospace;
-    font-size: 13px; letter-spacing: 0.12em;
-    color: var(--ink); text-transform: uppercase;
+    font-family: var(--font-mono);
+    font-size: 13px; font-weight: 700; letter-spacing: 0.15em;
+    color: var(--text-primary); text-transform: uppercase;
+    display: flex; align-items: center; gap: 8px;
   }
-  .nav-links { display: flex; gap: 36px; }
+  .nav-logo-dot {
+    width: 6px; height: 6px;
+    background: var(--accent-tangerine);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--accent-tangerine);
+    animation: pulseGlow 2s infinite;
+  }
+  .nav-links { display: flex; gap: 28px; }
   .nav-links a {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px; letter-spacing: 0.15em;
+    font-family: var(--font-mono);
+    font-size: 11px; letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--text-muted);
     text-decoration: none;
-    transition: color 0.2s;
+    transition: color 0.3s, transform 0.2s;
+    position: relative;
+    padding: 4px 0;
   }
-  .nav-links a:hover { color: var(--rust); }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; width: 0; height: 1px;
+    background: var(--accent-tangerine);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--text-primary); }
+  .nav-links a:hover::after { width: 100%; }
 
-  /* ─── HERO ─── */
-  #hero {
-    min-height: 100vh;
+  /* ─── SHARED BENTO LAYOUTS ─── */
+  .bento-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    width: 100%;
+  }
+
+  .bento-card {
+    background: var(--bg-card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 32px;
     position: relative;
     overflow: hidden;
+    backdrop-filter: blur(16px);
+    transition: border-color 0.4s, background-color 0.4s, box-shadow 0.4s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .bento-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--card-border-hover);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 1px 1px var(--accent-tangerine-glow);
   }
 
-  .hero-left {
-    display: flex; flex-direction: column; justify-content: flex-end;
-    padding: 0 52px 80px;
+  .card-glow {
+    position: absolute;
+    width: 250px; height: 250px;
+    background: radial-gradient(circle, rgba(255, 92, 35, 0.08) 0%, transparent 70%);
+    pointer-events: none;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity 0.5s;
+    z-index: 1;
+  }
+  .bento-card:hover .card-glow { opacity: 1; }
+
+  .card-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent-tangerine);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 2;
+  }
+  .card-label span { color: var(--text-dim); }
+
+  /* ─── HERO SECTION ─── */
+  #hero-section {
+    padding: 140px 40px 60px;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero-grid {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: auto auto;
+    max-width: 1300px;
+    width: 100%;
+  }
+
+  /* Box A: The Headline (col-span 2) */
+  .hero-card-headline {
+    grid-column: span 2;
+    min-height: 380px;
+    justify-content: flex-end;
+  }
+  .hero-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent-emerald);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 24px; height: 1px;
+    background: var(--accent-emerald);
+  }
+  .hero-name {
+    font-size: clamp(48px, 6vw, 84px);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+  }
+  .hero-name span {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--accent-tangerine);
+    font-weight: 400;
+  }
+  .hero-title {
+    font-size: clamp(18px, 2.2vw, 28px);
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-bottom: 24px;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    z-index: 10;
+  }
+  .btn-primary {
+    background: var(--accent-tangerine);
+    color: var(--text-primary);
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 4px 15px rgba(255, 92, 35, 0.2);
+    border: 1px solid transparent;
+  }
+  .btn-primary:hover {
+    background: #e04a14;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 92, 35, 0.4);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-primary);
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--accent-tangerine);
+    transform: translateY(-2px);
+  }
+
+  /* Box B: Interactive Liquid Blob Visual (col-span 1, row-span 2) */
+  .hero-card-visual {
+    grid-column: span 1;
+    grid-row: span 2;
+    min-height: 520px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 32px;
+  }
+  .visual-canvas-container {
+    width: 100%;
+    flex-grow: 1;
     position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #fluid-canvas {
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    z-index: 2;
+  }
+  .hero-monogram-circle {
+    position: absolute;
+    width: 280px; height: 280px;
+    border: 1px dashed rgba(255, 255, 255, 0.08);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: rotateSlow 24s linear infinite;
+    pointer-events: none;
+  }
+  .hero-monogram-circle svg {
+    width: 100%; height: 100%;
+    fill: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .hero-monogram-center {
+    font-family: var(--font-serif);
+    font-size: 40px;
+    font-style: italic;
+    color: var(--accent-tangerine);
+    text-shadow: 0 0 20px var(--accent-tangerine-glow);
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* Box C: Status/Time/Location (col-span 1) */
+  .hero-card-status {
+    grid-column: span 1;
+    justify-content: space-between;
+    min-height: 200px;
+  }
+  .status-meta-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 2;
+  }
+  .status-meta-item {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    padding-bottom: 6px;
+  }
+  .status-meta-item span:first-child { color: var(--text-muted); }
+  .status-meta-item span:last-child { color: var(--text-primary); }
+  .status-glow-badge {
+    align-self: flex-start;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0, 229, 163, 0.06);
+    border: 1px solid var(--accent-emerald-glow);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--accent-emerald);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    z-index: 2;
+  }
+  .status-pulse-dot {
+    width: 6px; height: 6px;
+    background: var(--accent-emerald);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent-emerald);
+    animation: pulseGlow 1.8s infinite;
+  }
+
+  /* Box D: Short Bio (col-span 1) */
+  .hero-card-desc {
+    grid-column: span 1;
+    justify-content: center;
+    min-height: 200px;
+  }
+  .hero-desc-text {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    z-index: 2;
+  }
+  .hero-desc-text strong {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  /* ─── ABOUT ME SECTION ─── */
+  #about-section {
+    padding: 80px 40px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .about-grid {
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 1300px;
+    width: 100%;
+  }
+
+  /* Cell E: Headline card (col-span 2) */
+  .about-card-headline {
+    grid-column: span 2;
+    min-height: 280px;
+    justify-content: flex-end;
+  }
+  .about-heading {
+    font-size: clamp(28px, 3.8vw, 48px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    z-index: 2;
+  }
+  .about-heading em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--accent-tangerine);
+  }
+
+  /* Cell F: Counters (col-span 1) */
+  .about-card-stats {
+    grid-column: span 1;
+    min-height: 280px;
+  }
+  .stats-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+    justify-content: center;
+    z-index: 2;
+  }
+  .stat-block {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+  }
+  .stat-block:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .stat-number {
+    font-family: var(--font-serif);
+    font-size: clamp(32px, 4vw, 44px);
+    color: var(--text-primary);
+    line-height: 1;
+    min-width: 80px;
+  }
+  .stat-number span { color: var(--accent-tangerine); }
+  .stat-info {
+    display: flex;
+    flex-direction: column;
+  }
+  .stat-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .stat-subtitle {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 2px;
+  }
+
+  /* Cell G: Pipeline interactive map (col-span 3) */
+  .about-card-pipeline {
+    grid-column: span 3;
+    padding: 40px;
+    min-height: 380px;
+  }
+  .pipeline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+    z-index: 2;
+  }
+  .pipeline-title {
+    font-size: 20px; font-weight: 600;
+  }
+  .pipeline-track {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin: 40px 0 30px;
+    z-index: 2;
+  }
+  .pipeline-line {
+    position: absolute;
+    left: 0; top: 50%;
+    transform: translateY(-50%);
+    width: 100%; height: 2px;
+    background: repeating-linear-gradient(to right, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05) 6px, transparent 6px, transparent 12px);
+    z-index: 1;
+  }
+  .pipeline-line-fill {
+    position: absolute;
+    left: 0; top: 50%;
+    transform: translateY(-50%);
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent-tangerine), var(--accent-emerald));
+    z-index: 2;
+    width: 25%;
+    transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .pipeline-node {
+    position: relative;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--bg-obsidian);
+    border: 2px solid var(--text-dim);
+    z-index: 3;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .pipeline-node.active {
+    border-color: var(--accent-tangerine);
+    background: var(--accent-tangerine);
+    box-shadow: 0 0 12px var(--accent-tangerine);
+  }
+  .pipeline-node:hover {
+    border-color: var(--text-primary);
+    transform: scale(1.2);
+  }
+  .pipeline-node::after {
+    content: attr(data-label);
+    position: absolute;
+    top: 28px; left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .pipeline-node.active::after {
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+  .pipeline-panel {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    border-radius: 12px;
+    padding: 24px;
+    min-height: 120px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: opacity 0.3s, transform 0.3s;
+  }
+  .pipeline-panel-title {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent-emerald);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pipeline-panel-desc {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  /* ─── EXPERTISE SECTION ─── */
+  #expertise-section {
+    padding: 80px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .section-header {
+    max-width: 1300px;
+    width: 100%;
+    margin-bottom: 40px;
+  }
+  .section-label-main {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent-tangerine);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label-main::after {
+    content: '';
+    flex-grow: 1;
+    max-width: 80px;
+    height: 1px;
+    background: var(--text-dim);
+  }
+  .section-title-main {
+    font-size: clamp(24px, 3.5vw, 42px);
+    font-weight: 700;
+    margin-top: 12px;
+  }
+
+  .expertise-grid {
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 1300px;
+    width: 100%;
+  }
+
+  .expertise-card {
+    min-height: 380px;
+    justify-content: flex-end;
+  }
+  .expertise-card::before {
+    content: attr(data-num);
+    position: absolute;
+    top: 20px; right: 28px;
+    font-family: var(--font-serif);
+    font-size: 100px;
+    line-height: 1;
+    font-style: italic;
+    color: rgba(255, 255, 255, 0.02);
+    user-select: none;
+    pointer-events: none;
+    transition: color 0.4s;
+  }
+  .expertise-card:hover::before {
+    color: rgba(255, 92, 35, 0.04);
+  }
+  .expertise-icon {
+    width: 48px; height: 48px;
+    background: rgba(255, 92, 35, 0.08);
+    border: 1px solid var(--accent-tangerine-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 0 15px rgba(255, 92, 35, 0.05);
+    z-index: 2;
+  }
+  .expertise-card-title {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    z-index: 2;
+  }
+  .expertise-body {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-muted);
     z-index: 2;
   }
 
-  .hero-tag {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px; letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--rust);
-    margin-bottom: 28px;
-    display: flex; align-items: center; gap: 12px;
-    opacity: 0; animation: fadeUp 0.8s 0.2s forwards;
-  }
-  .hero-tag::before {
-    content: ''; display: block;
-    width: 32px; height: 1px;
-    background: var(--rust);
+  /* ─── TOOLS & SPECS BENTO GRID ─── */
+  #tools-section {
+    padding: 80px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
-  .hero-name {
-    font-family: 'DM Serif Display', serif;
-    font-size: clamp(56px, 7vw, 96px);
-    line-height: 1.0;
-    color: var(--ink);
-    margin-bottom: 12px;
-    opacity: 0; animation: fadeUp 0.8s 0.35s forwards;
+  .tools-grid {
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 1300px;
+    width: 100%;
   }
-  .hero-name em {
+
+  /* Box 1: Left Pillar (Title & Text) - col-span 1 */
+  .tools-card-left {
+    grid-column: span 1;
+    min-height: 380px;
+    justify-content: space-between;
+  }
+  .tools-heading-styled {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.1;
+    z-index: 2;
+  }
+  .tools-heading-styled em {
+    font-family: var(--font-serif);
     font-style: italic;
-    color: var(--rust);
+    color: var(--accent-tangerine);
   }
 
-  .hero-title {
-    font-family: 'DM Serif Display', serif;
-    font-size: clamp(20px, 2.8vw, 36px);
-    font-style: italic;
-    color: var(--muted);
-    margin-bottom: 48px;
-    opacity: 0; animation: fadeUp 0.8s 0.5s forwards;
+  /* Box 2: Middle Technical Schematic (col-span 2, row-span 2) */
+  .tools-card-schematic {
+    grid-column: span 2;
+    grid-row: span 2;
+    min-height: 600px;
+    padding: 40px;
+    display: flex;
+    flex-direction: row;
+    gap: 32px;
   }
-
-  .hero-desc {
-    max-width: 420px;
-    font-size: 15px; line-height: 1.75;
-    color: var(--muted);
-    opacity: 0; animation: fadeUp 0.8s 0.65s forwards;
-  }
-
-  .hero-cta {
-    margin-top: 52px;
-    display: flex; gap: 20px; align-items: center;
-    opacity: 0; animation: fadeUp 0.8s 0.8s forwards;
-  }
-  .btn-primary {
-    background: var(--rust);
-    color: var(--white);
-    padding: 14px 32px;
-    font-family: 'DM Mono', monospace;
-    font-size: 11px; letter-spacing: 0.15em;
-    text-transform: uppercase;
-    text-decoration: none;
-    transition: background 0.2s, transform 0.2s;
-    display: inline-block;
-  }
-  .btn-primary:hover { background: var(--rust-light); transform: translateY(-2px); }
-  .btn-ghost {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px; letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--ink);
-    text-decoration: none;
-    border-bottom: 1px solid var(--sand);
-    padding-bottom: 2px;
-    transition: color 0.2s, border-color 0.2s;
-  }
-  .btn-ghost:hover { color: var(--rust); border-color: var(--rust); }
-
-  .hero-right {
+  .schematic-graphic-pane {
+    width: 55%;
+    height: 100%;
     position: relative;
-    background: var(--cream);
-    display: flex; align-items: center; justify-content: center;
-    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.02);
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.15);
   }
-  .hero-right::before {
-    content: '';
-    position: absolute; inset: 0;
-    background: repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 48px,
-      var(--sand) 48px,
-      var(--sand) 49px
-    );
-    opacity: 0.4;
+  .schematic-blueprint {
+    position: absolute;
+    width: 90%; height: 90%;
+    fill: none;
+    stroke: var(--text-dim);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.6;
+    transition: opacity 0.3s;
+  }
+  .schematic-graphic-pane:hover .schematic-blueprint {
+    opacity: 0.8;
   }
 
-  .hero-visual {
-    position: relative; z-index: 2;
-    text-align: center;
-    opacity: 0; animation: fadeIn 1.2s 0.6s forwards;
+  /* Anchor points overlay */
+  .schematic-pin {
+    position: absolute;
+    width: 16px; height: 16px;
+    cursor: pointer;
+    z-index: 5;
   }
-  .hero-monogram {
-    font-family: 'DM Serif Display', serif;
-    font-size: clamp(120px, 18vw, 240px);
-    line-height: 1;
-    color: var(--ink);
-    opacity: 0.06;
+  .schematic-pin-dot {
     position: absolute;
     top: 50%; left: 50%;
     transform: translate(-50%, -50%);
-    user-select: none;
-    white-space: nowrap;
-  }
-  .hero-badge {
-    width: 200px; height: 200px;
-    border: 1.5px solid var(--sand);
+    width: 8px; height: 8px;
+    background: var(--accent-emerald);
     border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 10px var(--accent-emerald);
+    transition: background 0.3s, transform 0.3s;
+  }
+  .schematic-pin-wave {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 22px; height: 22px;
+    border: 1px solid var(--accent-emerald);
+    border-radius: 50%;
+    animation: pinRingGlow 1.8s infinite ease-out;
+  }
+  .schematic-pin.active .schematic-pin-dot {
+    background: var(--accent-tangerine);
+    box-shadow: 0 0 12px var(--accent-tangerine);
+    transform: translate(-50%, -50%) scale(1.3);
+  }
+  .schematic-pin.active .schematic-pin-wave {
+    border-color: var(--accent-tangerine);
+  }
+
+  /* Pin positioning percentages */
+  .pin-collar  { top: 22%; left: 50%; }
+  .pin-sleeve  { top: 40%; left: 24%; }
+  .pin-chest   { top: 46%; left: 55%; }
+  .pin-pocket  { top: 52%; left: 70%; }
+
+  .schematic-info-pane {
+    width: 45%;
+    display: flex;
     flex-direction: column;
-    gap: 6px;
-    position: relative; z-index: 3;
+    justify-content: space-between;
+    height: 100%;
   }
-  .hero-badge-main {
-    font-family: 'DM Serif Display', serif;
-    font-size: 42px;
-    color: var(--ink);
+  .schematic-info-title {
+    font-size: 20px; font-weight: 700;
+    margin-bottom: 20px;
+    z-index: 2;
   }
-  .hero-badge-sub {
-    font-family: 'DM Mono', monospace;
-    font-size: 9px; letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--muted);
-    text-align: center;
-    max-width: 120px;
+  .schematic-panel-readout {
+    flex-grow: 1;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px dashed rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    z-index: 2;
   }
-
-  .hero-location {
-    position: absolute; bottom: 40px; right: 52px;
-    font-family: 'DM Mono', monospace;
-    font-size: 10px; letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--muted);
-    display: flex; align-items: center; gap: 8px;
+  .readout-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
-  .hero-location::before {
-    content: '↓';
-    font-size: 14px;
-  }
-
-  /* ─── SECTION SHARED ─── */
-  section { padding: 120px 52px; }
-  .section-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px; letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--rust);
-    margin-bottom: 60px;
-    display: flex; align-items: center; gap: 16px;
-  }
-  .section-label span {
-    color: var(--sand);
+  .readout-label {
+    font-family: var(--font-mono);
     font-size: 10px;
-  }
-  .section-label::after {
-    content: '';
-    flex: 1; max-width: 80px;
-    height: 1px; background: var(--sand);
-  }
-
-  /* ─── ABOUT ─── */
-  #about {
-    background: var(--ink);
-    color: var(--white);
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 80px;
-    align-items: start;
-  }
-  #about .section-label { color: var(--rust-light); }
-  #about .section-label::after { background: #2a2820; }
-
-  .about-heading {
-    font-family: 'DM Serif Display', serif;
-    font-size: clamp(36px, 4vw, 56px);
-    line-height: 1.15;
-    color: var(--white);
-  }
-  .about-heading em { font-style: italic; color: var(--rust-light); }
-
-  .about-body { padding-top: 16px; }
-  .about-body p {
-    font-size: 16px; line-height: 1.85;
-    color: #b0a898;
-    margin-bottom: 28px;
-  }
-  .about-body p strong { color: var(--white); font-weight: 600; }
-
-  .about-stat-row {
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: #2a2820;
-    border: 1px solid #2a2820;
-    margin-top: 48px;
-  }
-  .stat-cell {
-    background: var(--ink);
-    padding: 28px 24px;
-  }
-  .stat-num {
-    font-family: 'DM Serif Display', serif;
-    font-size: 42px;
-    color: var(--white);
-    line-height: 1;
-    margin-bottom: 6px;
-  }
-  .stat-num em { font-style: italic; color: var(--rust-light); }
-  .stat-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px; letter-spacing: 0.15em;
+    color: var(--accent-tangerine);
     text-transform: uppercase;
-    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+  .readout-val {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  .readout-val-mono {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent-emerald);
+  }
+  .readout-desc {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-muted);
   }
 
-  /* ─── EXPERTISE ─── */
-  #expertise { background: var(--white); }
-  .expertise-intro {
-    max-width: 640px;
-    font-size: 18px; line-height: 1.8;
-    color: var(--muted);
-    margin-bottom: 80px;
+  /* Box 3: Tool Category Pills (col-span 1) */
+  .tools-card-pills {
+    grid-column: span 1;
+    min-height: 320px;
   }
-  .expertise-intro strong { color: var(--ink); font-weight: 600; }
-
-  .expertise-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 2px;
-    background: var(--sand);
+  .tools-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    z-index: 2;
   }
-  .expertise-card {
-    background: var(--white);
-    padding: 44px 36px;
+  .tools-cat-block {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .tools-cat-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    padding-bottom: 6px;
+  }
+  .tools-pill-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tool-badge-pill {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-primary);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tool-badge-pill:hover {
+    background: rgba(255, 92, 35, 0.06);
+    border-color: var(--accent-tangerine);
+    transform: translateY(-2px);
+  }
+  .tool-badge-dot {
+    width: 5px; height: 5px;
+    background: var(--accent-tangerine);
+    border-radius: 50%;
     transition: background 0.3s;
+  }
+  .tool-badge-pill:hover .tool-badge-dot {
+    background: var(--accent-emerald);
+    box-shadow: 0 0 6px var(--accent-emerald);
+  }
+
+  /* Box 4: Proficiency Slider Bars (col-span 1) */
+  .tools-card-proficiency {
+    grid-column: span 1;
+    min-height: 280px;
+    justify-content: flex-start;
+    gap: 20px;
+  }
+  .prof-title {
+    font-size: 16px; font-weight: 600; z-index: 2;
+  }
+  .prof-slider-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 100%;
+    z-index: 2;
+  }
+  .prof-slider-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .prof-slider-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .prof-slider-meta span:first-child { color: var(--text-primary); }
+  .prof-slider-meta span:last-child { color: var(--accent-emerald); }
+  .prof-slider-track {
+    width: 100%; height: 4px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 2px;
     position: relative;
     overflow: hidden;
   }
-  .expertise-card:hover { background: var(--cream); }
-  .expertise-card::before {
-    content: attr(data-num);
-    font-family: 'DM Serif Display', serif;
-    font-size: 96px;
-    color: var(--sand);
+  .prof-slider-fill {
     position: absolute;
-    top: -10px; right: 20px;
-    line-height: 1;
-    transition: color 0.3s;
-    pointer-events: none;
-  }
-  .expertise-card:hover::before { color: var(--cream); }
-
-  .card-icon {
-    width: 44px; height: 44px;
-    background: var(--rust);
-    display: flex; align-items: center; justify-content: center;
-    margin-bottom: 28px;
-    font-size: 18px;
-  }
-  .card-title {
-    font-family: 'DM Serif Display', serif;
-    font-size: 22px;
-    margin-bottom: 14px;
-    color: var(--ink);
-  }
-  .card-body {
-    font-size: 14px; line-height: 1.75;
-    color: var(--muted);
+    left: 0; top: 0; bottom: 0;
+    background: linear-gradient(90deg, var(--accent-tangerine), var(--accent-emerald));
+    border-radius: 2px;
+    width: 0%;
+    transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  /* ─── TOOLS ─── */
-  #tools { background: var(--cream); }
-  .tools-layout { display: grid; grid-template-columns: 1fr 2fr; gap: 80px; align-items: start; }
-  .tools-heading {
-    font-family: 'DM Serif Display', serif;
-    font-size: clamp(32px, 3.5vw, 48px);
-    line-height: 1.2;
-    color: var(--ink);
-  }
-  .tools-heading em { font-style: italic; color: var(--rust); }
-
-  .tools-right {}
-
-  .tool-category { margin-bottom: 48px; }
-  .tool-cat-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px; letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--muted);
-    border-bottom: 1px solid var(--sand);
-    padding-bottom: 10px;
-    margin-bottom: 20px;
-  }
-  .tool-pills { display: flex; flex-wrap: wrap; gap: 8px; }
-  .tool-pill {
-    background: var(--white);
-    border: 1px solid var(--sand);
-    padding: 8px 18px;
-    font-family: 'DM Mono', monospace;
-    font-size: 12px;
-    color: var(--ink);
-    transition: all 0.2s;
-    display: flex; align-items: center; gap: 8px;
-  }
-  .tool-pill:hover {
-    background: var(--rust);
-    color: var(--white);
-    border-color: var(--rust);
-  }
-  .pill-dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--rust);
-    flex-shrink: 0;
-    transition: background 0.2s;
-  }
-  .tool-pill:hover .pill-dot { background: var(--white); }
-
-  .proficiency-table { margin-top: 60px; }
-  .prof-row {
-    display: grid;
-    grid-template-columns: 180px 1fr 120px;
-    align-items: center;
-    gap: 24px;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--sand);
-  }
-  .prof-row:first-child { border-top: 1px solid var(--sand); }
-  .prof-category {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px; color: var(--muted);
-    text-transform: uppercase; letter-spacing: 0.1em;
-  }
-  .prof-tools { font-size: 13px; color: var(--ink); }
-  .prof-level {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    padding: 4px 12px;
-    text-align: center;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-  .level-advanced { background: var(--rust); color: var(--white); }
-  .level-intermediate { background: var(--sand); color: var(--ink); }
-
-  /* ─── CONTACT ─── */
-  #contact {
-    background: var(--ink);
-    min-height: 60vh;
-    display: flex; flex-direction: column;
+  /* ─── CONTACT SECTION & MARQUEE ─── */
+  #contact-section {
+    padding: 100px 0;
+    position: relative;
+    overflow: hidden;
+    min-height: 90vh;
+    display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
-    text-align: center;
-    position: relative;
-    overflow: hidden;
   }
-  #contact::before {
-    content: 'CONNECT';
-    font-family: 'DM Serif Display', serif;
-    font-size: clamp(100px, 20vw, 280px);
-    color: #1a1915;
+
+  /* RUNNING MARQUEE */
+  .marquee-container {
     position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
+    width: 100vw;
+    top: 50%;
+    transform: translateY(-50%) rotate(-4deg);
     pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+    opacity: 0.03;
+  }
+  .marquee-track {
+    display: flex;
     white-space: nowrap;
-    line-height: 1;
+    animation: marqueeMove 40s linear infinite;
   }
-  .contact-inner { position: relative; z-index: 2; }
-  .contact-pre {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px; letter-spacing: 0.2em;
+  .marquee-text {
+    font-family: var(--font-sans);
+    font-size: clamp(80px, 14vw, 200px);
+    font-weight: 800;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--rust-light);
-    margin-bottom: 24px;
+    color: var(--text-primary);
   }
-  .contact-heading {
-    font-family: 'DM Serif Display', serif;
-    font-size: clamp(36px, 5vw, 72px);
-    color: var(--white);
-    line-height: 1.1;
+
+  .contact-box {
+    max-width: 680px;
+    width: 90%;
+    text-align: center;
+    z-index: 2;
+    background: rgba(18, 18, 20, 0.6);
+    border: 1px solid var(--card-border);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    padding: 60px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  }
+  .contact-pre {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent-tangerine);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
     margin-bottom: 20px;
   }
-  .contact-heading em { font-style: italic; color: var(--rust-light); }
+  .contact-title {
+    font-size: clamp(28px, 4vw, 52px);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    letter-spacing: -0.02em;
+  }
+  .contact-title em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--accent-tangerine);
+    font-weight: 400;
+  }
   .contact-sub {
-    font-size: 15px; color: #7a7060;
-    margin-bottom: 52px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    margin-bottom: 40px;
+    max-width: 480px;
   }
-  .contact-links { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
-  .contact-link {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px; letter-spacing: 0.15em;
+  .contact-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .btn-contact {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    color: var(--text-primary);
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--white);
     text-decoration: none;
-    border: 1px solid #2a2820;
-    padding: 14px 32px;
-    transition: all 0.2s;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .contact-link:hover { background: var(--rust); border-color: var(--rust); }
+  .btn-contact:hover {
+    background: rgba(255, 92, 35, 0.06);
+    border-color: var(--accent-tangerine);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(255, 92, 35, 0.15);
+  }
 
   /* ─── FOOTER ─── */
   footer {
-    background: #0a0908;
-    padding: 28px 52px;
-    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid rgba(255, 255, 255, 0.02);
+    background: #040405;
+    padding: 30px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
   }
-  .footer-name {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px; letter-spacing: 0.15em;
-    color: #3a3830;
+  .footer-left {
     text-transform: uppercase;
-  }
-  .footer-right {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    color: #3a3830;
     letter-spacing: 0.1em;
   }
-
-  /* ─── ANIMATIONS ─── */
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(24px); }
-    to   { opacity: 1; transform: translateY(0); }
+  .footer-right {
+    display: flex;
+    gap: 20px;
   }
-  @keyframes fadeIn {
-    from { opacity: 0; } to { opacity: 1; }
+
+  /* ─── KEYFRAMES & UTILS ─── */
+  @keyframes marqueeMove {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 0.8; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.15); }
+  }
+  @keyframes rotateSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes pinRingGlow {
+    0% { transform: translate(-50%, -50%) scale(0.6); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1.8); opacity: 0; }
   }
 
   .reveal {
-    opacity: 0; transform: translateY(32px);
-    transition: opacity 0.7s ease, transform 0.7s ease;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
 
-  /* ─── SCROLLBAR ─── */
-  ::-webkit-scrollbar { width: 4px; }
-  ::-webkit-scrollbar-track { background: var(--paper); }
-  ::-webkit-scrollbar-thumb { background: var(--sand); }
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg-obsidian); }
+  ::-webkit-scrollbar-thumb { background: #1a1a1f; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent-tangerine); }
 
   /* ─── RESPONSIVE ─── */
-  @media (max-width: 900px) {
-    nav { padding: 20px 28px; }
-    .nav-links { gap: 20px; }
-    #hero { grid-template-columns: 1fr; }
-    .hero-right { display: none; }
-    .hero-left { padding: 120px 28px 80px; }
-    section { padding: 80px 28px; }
-    #about { grid-template-columns: 1fr; gap: 48px; }
+  @media (max-width: 1024px) {
+    .hero-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .hero-card-headline { grid-column: span 2; }
+    .hero-card-visual { grid-column: span 1; grid-row: span 1; min-height: 400px; }
+    .hero-card-status { grid-column: span 1; }
+    .hero-card-desc { grid-column: span 2; }
+
+    .about-grid { grid-template-columns: 1fr 1fr; }
+    .about-card-headline { grid-column: span 2; }
+    .about-card-stats { grid-column: span 2; min-height: 200px; }
+    .about-card-pipeline { grid-column: span 2; }
+
+    .expertise-grid { grid-template-columns: 1fr 1fr; }
+
+    .tools-grid { grid-template-columns: 1fr 1fr; }
+    .tools-card-left { grid-column: span 2; min-height: 240px; }
+    .tools-card-schematic { grid-column: span 2; }
+    .tools-card-pills { grid-column: span 1; }
+    .tools-card-proficiency { grid-column: span 1; }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; } /* Mobile overlay nav simplified */
+    #hero-section { padding: 100px 20px 40px; }
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-card-headline { grid-column: span 1; min-height: 300px; }
+    .hero-card-visual { grid-column: span 1; min-height: 360px; }
+    .hero-card-status { grid-column: span 1; }
+    .hero-card-desc { grid-column: span 1; }
+
+    #about-section { padding: 40px 20px; }
+    .about-grid { grid-template-columns: 1fr; }
+    .about-card-headline { grid-column: span 1; }
+    .about-card-stats { grid-column: span 1; }
+    .about-card-pipeline { grid-column: span 1; padding: 24px; }
+    .pipeline-track { display: none; } /* Hide interactive linear track on phone, simplify layout */
+
+    #expertise-section { padding: 40px 20px; }
     .expertise-grid { grid-template-columns: 1fr; }
-    .tools-layout { grid-template-columns: 1fr; gap: 40px; }
-    footer { flex-direction: column; gap: 8px; text-align: center; }
+
+    #tools-section { padding: 40px 20px; }
+    .tools-grid { grid-template-columns: 1fr; }
+    .tools-card-left { grid-column: span 1; }
+    .tools-card-schematic { grid-column: span 1; flex-direction: column; min-height: auto; gap: 24px; }
+    .schematic-graphic-pane { width: 100%; height: 320px; }
+    .schematic-info-pane { width: 100%; }
+    .tools-card-pills { grid-column: span 1; }
+    .tools-card-proficiency { grid-column: span 1; }
+
+    footer { flex-direction: column; gap: 12px; text-align: center; }
   }
 </style>
 </head>
 <body>
 
-<div class="cursor" id="cursor"></div>
-<div class="cursor-ring" id="cursorRing"></div>
+<div class="noise-overlay"></div>
+<canvas id="pointer-canvas"></canvas>
+<canvas id="bg-canvas"></canvas>
+<div class="grid-underlay"></div>
 
 <!-- NAV -->
 <nav>
-  <div class="nav-logo">HP Shreyas</div>
+  <div class="nav-logo">
+    <div class="nav-logo-dot"></div>
+    HP Shreyas
+  </div>
   <div class="nav-links">
-    <a href="#about">About</a>
-    <a href="#expertise">Expertise</a>
-    <a href="#tools">Tools</a>
-    <a href="#contact">Contact</a>
+    <a href="#hero-section">Home</a>
+    <a href="#about-section">About</a>
+    <a href="#expertise-section">Expertise</a>
+    <a href="#tools-section">Specs & Tools</a>
+    <a href="#contact-section">Contact</a>
   </div>
 </nav>
 
 <!-- HERO -->
-<section id="hero">
-  <div class="hero-left">
-    <div class="hero-tag">Production Merchandiser · Bengaluru</div>
-    <h1 class="hero-name">HP<br><em>Shreyas</em></h1>
-    <p class="hero-title">Where design meets the factory floor.</p>
-    <p class="hero-desc">
-      Bridging creative vision and scalable production. I turn high-level ideas into garments you can hold — precise, on-spec, on time.
-    </p>
-    <div class="hero-cta">
-      <a href="#expertise" class="btn-primary">View My Work</a>
-      <a href="#contact" class="btn-ghost">Get in Touch</a>
-    </div>
-  </div>
-  <div class="hero-right">
-    <div class="hero-monogram">HPS</div>
-    <div class="hero-visual">
-      <div class="hero-badge">
-        <div class="hero-badge-main">HP</div>
-        <div class="hero-badge-sub">Production Merchandiser</div>
+<section id="hero-section">
+  <div class="bento-grid hero-grid">
+    <!-- Box A: Headline -->
+    <div class="bento-card hero-card-headline">
+      <div class="card-glow" id="glow-hero-headline"></div>
+      <div class="hero-tag">Production Merchandiser · Apparel Specialist</div>
+      <h1 class="hero-name" id="headline-name">HP <span>Shreyas</span></h1>
+      <p class="hero-title">Bridging creative vision & factory floor precision.</p>
+      <div class="hero-actions">
+        <a href="#expertise-section" class="btn-primary">Explore Expertise</a>
+        <a href="#contact-section" class="btn-ghost">Get in Touch</a>
       </div>
     </div>
-    <div class="hero-location">Namma Bengaluru</div>
+
+    <!-- Box B: Visual Blob -->
+    <div class="bento-card hero-card-visual">
+      <div class="card-glow"></div>
+      <div class="card-label"><span>00 //</span> Dynamic Core</div>
+      <div class="visual-canvas-container">
+        <div class="hero-monogram-circle">
+          <svg viewBox="0 0 100 100">
+            <path id="circlePath" fill="none" stroke="none" d="M 50, 50 m -38, 0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0" />
+            <text><textPath href="#circlePath">Production Merchandiser • Namma Bengaluru • India •</textPath></text>
+          </svg>
+        </div>
+        <div class="hero-monogram-center">HPS</div>
+        <canvas id="fluid-canvas"></canvas>
+      </div>
+    </div>
+
+    <!-- Box C: Location / Time / Coordinates -->
+    <div class="bento-card hero-card-status">
+      <div class="card-glow"></div>
+      <div class="card-label"><span>01 //</span> Operational Node</div>
+      <div class="status-meta-row">
+        <div class="status-meta-item">
+          <span>COORDINATES</span>
+          <span>12.9716° N, 77.5946° E</span>
+        </div>
+        <div class="status-meta-item">
+          <span>LOCAL NODE TIME</span>
+          <span id="live-time">14:48:17</span>
+        </div>
+        <div class="status-meta-item">
+          <span>CURRENT FOCUS</span>
+          <span>Men's Contemporary</span>
+        </div>
+      </div>
+      <div class="status-glow-badge">
+        <div class="status-pulse-dot"></div>
+        Aligned to Factory Floor
+      </div>
+    </div>
+
+    <!-- Box D: Brief Description -->
+    <div class="bento-card hero-card-desc">
+      <div class="card-glow"></div>
+      <div class="card-label"><span>02 //</span> Core Mission</div>
+      <p class="hero-desc-text">
+        I translate high-level garment ideas into <strong>tactile specs you can manufacture</strong>. Combining engineering-grade documentation with end-to-end factory coordination to eliminate error margins entirely.
+      </p>
+    </div>
   </div>
 </section>
 
 <!-- ABOUT -->
-<section id="about">
-  <div class="about-left">
-    <div class="section-label">About Me <span>01</span></div>
-    <h2 class="about-heading">Eliminating<br>the <em>guesswork</em><br>in manufacturing.</h2>
-    <div class="about-stat-row reveal">
-      <div class="stat-cell">
-        <div class="stat-num"><em>∞</em></div>
-        <div class="stat-label">Precision Focus</div>
-      </div>
-      <div class="stat-cell">
-        <div class="stat-num">3<em>+</em></div>
-        <div class="stat-label">Years Experience</div>
-      </div>
-      <div class="stat-cell">
-        <div class="stat-num">E<em>2E</em></div>
-        <div class="stat-label">Workflow Coverage</div>
+<section id="about-section">
+  <div class="bento-grid about-grid">
+    <!-- Card E: About Headline -->
+    <div class="bento-card about-card-headline reveal">
+      <div class="card-glow"></div>
+      <div class="card-label"><span>03 //</span> Bio Statement</div>
+      <h2 class="about-heading">
+        Eliminating the <em>guesswork</em> in apparel manufacturing workflows.
+      </h2>
+    </div>
+
+    <!-- Card F: Stats counters -->
+    <div class="bento-card about-card-stats reveal">
+      <div class="card-glow"></div>
+      <div class="card-label"><span>04 //</span> Key Metrics</div>
+      <div class="stats-stack">
+        <div class="stat-block">
+          <div class="stat-number" data-count="3"><span>0</span>+</div>
+          <div class="stat-info">
+            <span class="stat-title">Years Experience</span>
+            <span class="stat-subtitle">E-commerce & Production</span>
+          </div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-number" data-count="100"><span>0</span>%</div>
+          <div class="stat-info">
+            <span class="stat-title">Precision Execution</span>
+            <span class="stat-subtitle">Zero Puckering Goal</span>
+          </div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-number" data-count="5"><span>0</span>+</div>
+          <div class="stat-info">
+            <span class="stat-title">Platforms Scaled</span>
+            <span class="stat-subtitle">Myntra, Ajio, Shopify</span>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-  <div class="about-body reveal">
-    <p>
-      Hi — I'm currently working at <strong>Headmost Lifestyle</strong>, a contemporary men's apparel brand. As a <strong>Production Merchandiser</strong>, I streamline the journey from fabric selection to garment construction.
-    </p>
-    <p>
-      I don't just visualize products; I build the blueprints for them. By balancing <strong>technical documentation (tech packs)</strong> with <strong>cross-departmental coordination</strong>, I ensure that every stakeholder — from designers to machine operators — is aligned.
-    </p>
-    <p>
-      My role is to eliminate the guesswork in manufacturing, ensuring quality and consistency at every stage of the digital and physical workflow.
-    </p>
+
+    <!-- Card G: Interactive workflow map -->
+    <div class="bento-card about-card-pipeline reveal">
+      <div class="card-glow"></div>
+      <div class="pipeline-header">
+        <span class="card-label" style="margin-bottom:0"><span>05 //</span> Workflow Coverage</span>
+        <span class="pipeline-title">Physical &amp; Digital Integration</span>
+      </div>
+      
+      <div class="pipeline-track">
+        <div class="pipeline-line"></div>
+        <div class="pipeline-line-fill" id="pipeline-progress"></div>
+        <div class="pipeline-node active" data-step="0" data-label="1. Fabric Sourcing"></div>
+        <div class="pipeline-node" data-step="1" data-label="2. Tech Packs"></div>
+        <div class="pipeline-node" data-step="2" data-label="3. Sample Audit"></div>
+        <div class="pipeline-node" data-step="3" data-label="4. Factory Floor"></div>
+        <div class="pipeline-node" data-step="4" data-label="5. E-com Sync"></div>
+      </div>
+
+      <div class="pipeline-panel" id="pipeline-panel">
+        <div class="pipeline-panel-title">
+          <span class="tool-badge-dot" style="background:var(--accent-emerald);box-shadow: 0 0 6px var(--accent-emerald)"></span>
+          Fabric Selection &amp; GSM Analysis
+        </div>
+        <div class="pipeline-panel-desc">
+          Liaising with top-tier suppliers to audit yarn quality, count, fabric density (GSM), and stretch recovery values. Setting solid benchmarks before a single needle is threaded.
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
 <!-- EXPERTISE -->
-<section id="expertise">
-  <div class="section-label">Expertise <span>02</span></div>
-  <p class="expertise-intro reveal">
-    I bridge the gap between <strong>creative vision</strong> and scalable production. With a career built at the intersection of <strong>E-commerce strategy</strong> and garment manufacturing, I transform high-level ideas into production-ready reality.
-  </p>
-  <div class="expertise-grid">
-    <div class="expertise-card reveal" data-num="1">
-      <div class="card-icon">📐</div>
-      <h3 class="card-title">Technical Documentation</h3>
-      <p class="card-body">Engineering precision tech packs in Adobe Illustrator. Every seam, measurement, and construction detail — documented so nothing is lost in translation between design and production.</p>
+<section id="expertise-section">
+  <div class="section-header">
+    <div class="section-label-main">Operational Core</div>
+    <h2 class="section-title-main">Functional Capabilities</h2>
+  </div>
+
+  <div class="bento-grid expertise-grid">
+    <!-- Card 1 -->
+    <div class="bento-card expertise-card reveal" data-num="Ⅰ">
+      <div class="card-glow"></div>
+      <div class="expertise-icon">📐</div>
+      <h3 class="expertise-card-title">Technical Packs</h3>
+      <p class="expertise-body">
+        Engineering blueprint-quality tech packs in Adobe Illustrator. Documenting every seam layout, tolerance variance, stitch type, and construction instruction to safeguard design integrity.
+      </p>
     </div>
-    <div class="expertise-card reveal" data-num="2">
-      <div class="card-icon">🛒</div>
-      <h3 class="card-title">E-Commerce Operations</h3>
-      <p class="card-body">From mastering men's apparel on Myntra, Ajio, Flipkart, and Shopify — I know how product data, imagery, and listings translate to digital shelf performance.</p>
+
+    <!-- Card 2 -->
+    <div class="bento-card expertise-card reveal" data-num="Ⅱ">
+      <div class="card-glow"></div>
+      <div class="expertise-icon">🛒</div>
+      <h3 class="expertise-card-title">E-Commerce Strategy</h3>
+      <p class="expertise-body">
+        Navigating marketplace metrics on Myntra, Ajio, Flipkart, and Shopify. Managing dynamic catalogs, digital shelf optimizations, and conversion performance for men's apparel.
+      </p>
     </div>
-    <div class="expertise-card reveal" data-num="3">
-      <div class="card-icon">🔗</div>
-      <h3 class="card-title">Cross-Dept Coordination</h3>
-      <p class="card-body">Keeping designers, buyers, factory teams, and logistics aligned at every stage. I'm the connective tissue that ensures a concept becomes a consistent, quality garment.</p>
+
+    <!-- Card 3 -->
+    <div class="bento-card expertise-card reveal" data-num="Ⅲ">
+      <div class="card-glow"></div>
+      <div class="expertise-icon">🔗</div>
+      <h3 class="expertise-card-title">Floor Coordination</h3>
+      <p class="expertise-body">
+        Bridging the gap between design concepts, raw-materials logistics, and machine operators. Direct onsite auditing to keep factory yields, lead times, and QC standards highly consistent.
+      </p>
     </div>
   </div>
 </section>
 
-<!-- TOOLS -->
-<section id="tools">
-  <div class="section-label">Tools I Know <span>03</span></div>
-  <div class="tools-layout">
-    <div class="tools-left reveal">
-      <h2 class="tools-heading">Built for<br><em>both</em> worlds.</h2>
-      <p style="margin-top: 24px; font-size: 15px; color: var(--muted); line-height: 1.75;">
-        Factory floor precision. Digital shelf strategy. One toolkit that spans them both.
+<!-- TOOLS & SPECS -->
+<section id="tools-section">
+  <div class="section-header">
+    <div class="section-label-main">Tactile Blueprint</div>
+    <h2 class="section-title-main">Tools &amp; Interactive Specs</h2>
+  </div>
+
+  <div class="bento-grid tools-grid">
+    <!-- Left column title block -->
+    <div class="bento-card tools-card-left reveal">
+      <div class="card-glow"></div>
+      <div class="card-label"><span>06 //</span> Merchandising Specs</div>
+      <h3 class="tools-heading-styled">
+        Constructed for <em>both</em> the sketch and the stitch.
+      </h3>
+      <p class="expertise-body">
+        Select points on the adjacent garment model to examine standard technical blueprints, tolerances, and quality inspection metrics.
       </p>
     </div>
-    <div class="tools-right">
-      <div class="tool-category reveal">
-        <div class="tool-cat-label">Design & Documentation</div>
-        <div class="tool-pills">
-          <div class="tool-pill"><span class="pill-dot"></span>Adobe Illustrator</div>
-          <div class="tool-pill"><span class="pill-dot"></span>Photoshop</div>
-          <div class="tool-pill"><span class="pill-dot"></span>Tech Packs</div>
+
+    <!-- Middle Interactive Schematic -->
+    <div class="bento-card tools-card-schematic reveal">
+      <div class="card-glow"></div>
+      
+      <div class="schematic-graphic-pane">
+        <!-- Shirt Wireframe Vector -->
+        <svg class="schematic-blueprint" viewBox="0 0 160 200" xmlns="http://www.w3.org/2000/svg">
+          <!-- Collar -->
+          <path d="M 64 56 Q 80 62 96 56 Q 96 46 80 50 Q 64 46 64 56 Z" />
+          <!-- Placket -->
+          <line x1="80" y1="56" x2="80" y2="156" />
+          <!-- Buttons -->
+          <circle cx="80" cy="74" r="1.5" fill="var(--text-dim)" />
+          <circle cx="80" cy="94" r="1.5" fill="var(--text-dim)" />
+          <circle cx="80" cy="114" r="1.5" fill="var(--text-dim)" />
+          <circle cx="80" cy="134" r="1.5" fill="var(--text-dim)" />
+          <!-- Body Outline -->
+          <path d="M 64 56 L 46 64 L 32 94 L 46 98 L 52 80 L 52 156 L 108 156 L 108 80 L 114 98 L 128 94 L 114 64 L 96 56" />
+          <!-- Chest Pocket -->
+          <rect x="88" y="76" width="14" height="16" rx="1" />
+          <!-- Stitch line indicators -->
+          <path d="M 52 152 L 108 152" stroke-dasharray="2 2" stroke="var(--accent-emerald)" stroke-width="0.75" />
+          <path d="M 32 92 L 46 96" stroke-dasharray="2 2" stroke="var(--accent-emerald)" stroke-width="0.75" />
+          <path d="M 128 92 L 114 96" stroke-dasharray="2 2" stroke="var(--accent-emerald)" stroke-width="0.75" />
+        </svg>
+
+        <!-- Dynamic pins -->
+        <div class="schematic-pin pin-collar active" data-pin="collar">
+          <div class="schematic-pin-dot"></div>
+          <div class="schematic-pin-wave"></div>
         </div>
-      </div>
-      <div class="tool-category reveal">
-        <div class="tool-cat-label">Marketplace & Analytics</div>
-        <div class="tool-pills">
-          <div class="tool-pill"><span class="pill-dot"></span>Myntra</div>
-          <div class="tool-pill"><span class="pill-dot"></span>Ajio Dashboards</div>
-          <div class="tool-pill"><span class="pill-dot"></span>Flipkart</div>
-          <div class="tool-pill"><span class="pill-dot"></span>Shopify</div>
+        <div class="schematic-pin pin-sleeve" data-pin="sleeve">
+          <div class="schematic-pin-dot"></div>
+          <div class="schematic-pin-wave"></div>
         </div>
-      </div>
-      <div class="tool-category reveal">
-        <div class="tool-cat-label">Office & Data</div>
-        <div class="tool-pills">
-          <div class="tool-pill"><span class="pill-dot"></span>Microsoft Excel</div>
-          <div class="tool-pill"><span class="pill-dot"></span>Microsoft Office</div>
-          <div class="tool-pill"><span class="pill-dot"></span>Canva</div>
+        <div class="schematic-pin pin-chest" data-pin="chest">
+          <div class="schematic-pin-dot"></div>
+          <div class="schematic-pin-wave"></div>
+        </div>
+        <div class="schematic-pin pin-pocket" data-pin="pocket">
+          <div class="schematic-pin-dot"></div>
+          <div class="schematic-pin-wave"></div>
         </div>
       </div>
 
-      <div class="proficiency-table reveal">
-        <div class="prof-row">
-          <div class="prof-category">Technical Design</div>
-          <div class="prof-tools">Adobe Illustrator, Tech Packs</div>
-          <div class="prof-level level-advanced">Advanced</div>
+      <div class="schematic-info-pane">
+        <div class="schematic-info-title">Interactive Tech-Pack Node</div>
+        <div class="schematic-panel-readout" id="schematic-readout">
+          <div class="readout-field">
+            <span class="readout-label">SPEC ELEMENT</span>
+            <span class="readout-val" id="spec-name">Collar Stand &amp; Stand Width</span>
+          </div>
+          <div class="readout-field">
+            <span class="readout-label">BASE SPEC (SIZE M)</span>
+            <span class="readout-val-mono" id="spec-val">42.0 cm Circumference</span>
+          </div>
+          <div class="readout-field">
+            <span class="readout-label">TOLERANCE RANGE</span>
+            <span class="readout-val-mono" id="spec-tolerance">+/- 0.25 cm</span>
+          </div>
+          <div class="readout-field">
+            <span class="readout-label">INSPECTION CHECKLIST</span>
+            <span class="readout-desc" id="spec-desc">Fusing must be centered perfectly without bubbling. Edge stitches aligned at exactly 1/16" from boundary seam. 14 stitches per inch standard.</span>
+          </div>
         </div>
-        <div class="prof-row">
-          <div class="prof-category">Marketplace Ops</div>
-          <div class="prof-tools">Myntra, Ajio Dashboards, Excel</div>
-          <div class="prof-level level-advanced">Advanced</div>
+      </div>
+    </div>
+
+    <!-- Right Column pills list -->
+    <div class="bento-card tools-card-pills reveal">
+      <div class="card-glow"></div>
+      <div class="card-label"><span>07 //</span> Tool Stack</div>
+      
+      <div class="tools-stack">
+        <div class="tools-cat-block">
+          <span class="tools-cat-title">Apparel Design</span>
+          <div class="tools-pill-wrap">
+            <div class="tool-badge-pill"><div class="tool-badge-dot"></div>Adobe Illustrator</div>
+            <div class="tool-badge-pill"><div class="tool-badge-dot"></div>Adobe Photoshop</div>
+            <div class="tool-badge-pill"><div class="tool-badge-dot"></div>Technical Drawing</div>
+          </div>
         </div>
-        <div class="prof-row">
-          <div class="prof-category">Visualization</div>
-          <div class="prof-tools">Photoshop, Digital Rendering</div>
-          <div class="prof-level level-intermediate">Intermediate</div>
+        <div class="tools-cat-block">
+          <span class="tools-cat-title">Marketplace &amp; Analytics</span>
+          <div class="tools-pill-wrap">
+            <div class="tool-badge-pill"><div class="tool-badge-dot"></div>Myntra Portal</div>
+            <div class="tool-badge-pill"><div class="tool-badge-dot"></div>Ajio Dashboards</div>
+            <div class="tool-badge-pill"><div class="tool-badge-dot"></div>Shopify</div>
+            <div class="tool-badge-pill"><div class="tool-badge-dot"></div>Excel (Data Pivot)</div>
+          </div>
+        </div>
+        <div class="tools-cat-block">
+          <span class="tools-cat-title">QA &amp; Communication</span>
+          <div class="tools-pill-wrap">
+            <div class="tool-badge-pill"><div class="tool-badge-dot"></div>Tech Pack Specs</div>
+            <div class="tool-badge-pill"><div class="tool-badge-dot"></div>Fabric Sourcing</div>
+            <div class="tool-badge-pill"><div class="tool-badge-dot"></div>Canva Layouts</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Counter section for skills -->
+    <div class="bento-card tools-card-proficiency reveal">
+      <div class="card-glow"></div>
+      <div class="card-label"><span>08 //</span> Skills Mastery</div>
+      <span class="prof-title">Technical Index Breakdown</span>
+      <div class="prof-slider-stack">
+        <div class="prof-slider-item">
+          <div class="prof-slider-meta">
+            <span>Tech Pack Blueprints</span>
+            <span>95%</span>
+          </div>
+          <div class="prof-slider-track">
+            <div class="prof-slider-fill" data-percent="95%"></div>
+          </div>
+        </div>
+        <div class="prof-slider-item">
+          <div class="prof-slider-meta">
+            <span>Marketplace Operations</span>
+            <span>90%</span>
+          </div>
+          <div class="prof-slider-track">
+            <div class="prof-slider-fill" data-percent="90%"></div>
+          </div>
+        </div>
+        <div class="prof-slider-item">
+          <div class="prof-slider-meta">
+            <span>Supply Chain Management</span>
+            <span>85%</span>
+          </div>
+          <div class="prof-slider-track">
+            <div class="prof-slider-fill" data-percent="85%"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -721,55 +1516,537 @@
 </section>
 
 <!-- CONTACT -->
-<section id="contact">
-  <div class="contact-inner">
-    <div class="contact-pre">Let's work together</div>
-    <h2 class="contact-heading">Have a project<br>in <em>mind?</em></h2>
-    <p class="contact-sub">Open to freelance, full-time opportunities, and collaborations.</p>
-    <div class="contact-links">
-      <a href="mailto:hpshreyas@example.com" class="contact-link">✉ Email Me</a>
-      <a href="https://linkedin.com" target="_blank" class="contact-link">LinkedIn</a>
-      <a href="https://instagram.com" target="_blank" class="contact-link">Instagram</a>
+<section id="contact-section">
+  <!-- Dynamic Typographic Marquee in background -->
+  <div class="marquee-container">
+    <div class="marquee-track">
+      <span class="marquee-text">PRECISION • ACCURACY • EXCELLENCE • DIRECT FROM FACTORY •&nbsp;</span>
+      <span class="marquee-text">PRECISION • ACCURACY • EXCELLENCE • DIRECT FROM FACTORY •&nbsp;</span>
+    </div>
+  </div>
+
+  <div class="contact-box reveal">
+    <div class="contact-pre">Operational Link</div>
+    <h2 class="contact-title">Let's build the <em>blueprint</em> together.</h2>
+    <p class="contact-sub">
+      Looking for a technical apparel partner, marketplace coordinator, or full-time production merchandiser? Let's connect.
+    </p>
+    <div class="contact-buttons">
+      <a href="mailto:hpshreyas@example.com" class="btn-primary" style="display:flex;align-items:center;gap:8px">
+        ✉ Send Email
+      </a>
+      <a href="https://linkedin.com" target="_blank" class="btn-contact">LinkedIn</a>
+      <a href="https://instagram.com" target="_blank" class="btn-contact">Instagram</a>
     </div>
   </div>
 </section>
 
 <!-- FOOTER -->
 <footer>
-  <div class="footer-name">HP Shreyas · Production Merchandiser</div>
-  <div class="footer-right">Namma Bengaluru © 2026</div>
+  <div class="footer-left">
+    HP Shreyas &copy; 2026 // Production Merchandiser
+  </div>
+  <div class="footer-right">
+    <span>Namma Bengaluru</span>
+  </div>
 </footer>
 
 <script>
-  // Cursor
-  const cursor = document.getElementById('cursor');
-  const ring = document.getElementById('cursorRing');
-  let mx = 0, my = 0, rx = 0, ry = 0;
-  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
-  function animateCursor() {
-    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
-    rx += (mx - rx) * 0.14; ry += (my - ry) * 0.14;
-    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
-    requestAnimationFrame(animateCursor);
-  }
-  animateCursor();
+  // ─── SPRING CURSOR TRAIL PHYSICS ───
+  const cursorCanvas = document.getElementById('pointer-canvas');
+  const ctxCursor = cursorCanvas.getContext('2d');
 
-  document.querySelectorAll('a, button').forEach(el => {
-    el.addEventListener('mouseenter', () => { cursor.style.width = '18px'; cursor.style.height = '18px'; });
-    el.addEventListener('mouseleave', () => { cursor.style.width = '10px'; cursor.style.height = '10px'; });
+  let mouse = { x: 0, y: 0 };
+  let dots = [];
+  const totalDots = 6;
+  const spring = 0.22;
+  const friction = 0.55;
+
+  // Set initial coordinates
+  for (let i = 0; i < totalDots; i++) {
+    dots.push({ x: 0, y: 0, vx: 0, vy: 0, r: 8 - i * 1.1 });
+  }
+
+  function resizeCursorCanvas() {
+    cursorCanvas.width = window.innerWidth;
+    cursorCanvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCursorCanvas);
+  resizeCursorCanvas();
+
+  window.addEventListener('mousemove', (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
   });
 
-  // Reveal on scroll
+  function updateCursor() {
+    ctxCursor.clearRect(0, 0, cursorCanvas.width, cursorCanvas.height);
+
+    // Dynamic scale depending on what the mouse is hovering
+    let hoverState = false;
+    const hoveredElement = document.elementFromPoint(mouse.x, mouse.y);
+    if (hoveredElement && (hoveredElement.closest('a') || hoveredElement.closest('button') || hoveredElement.closest('.pipeline-node') || hoveredElement.closest('.schematic-pin'))) {
+      hoverState = true;
+    }
+
+    // Lead node follows mouse
+    dots[0].x += (mouse.x - dots[0].x) * 0.45;
+    dots[0].y += (mouse.y - dots[0].y) * 0.45;
+
+    // Outer segments follow each other using spring math
+    for (let i = 1; i < totalDots; i++) {
+      let targetX = dots[i-1].x;
+      let targetY = dots[i-1].y;
+
+      let ax = (targetX - dots[i].x) * spring;
+      let ay = (targetY - dots[i].y) * spring;
+
+      dots[i].vx = (dots[i].vx + ax) * friction;
+      dots[i].vy = (dots[i].vy + ay) * friction;
+
+      dots[i].x += dots[i].vx;
+      dots[i].y += dots[i].vy;
+    }
+
+    // Draw the spring trail
+    ctxCursor.beginPath();
+    ctxCursor.moveTo(dots[0].x, dots[0].y);
+    for (let i = 1; i < totalDots - 1; i++) {
+      const xc = (dots[i].x + dots[i+1].x) / 2;
+      const yc = (dots[i].y + dots[i+1].y) / 2;
+      ctxCursor.quadraticCurveTo(dots[i].x, dots[i].y, xc, yc);
+    }
+    
+    ctxCursor.strokeStyle = hoverState ? 'rgba(0, 229, 163, 0.4)' : 'rgba(255, 92, 35, 0.4)';
+    ctxCursor.lineWidth = hoverState ? 4 : 2;
+    ctxCursor.lineCap = 'round';
+    ctxCursor.stroke();
+
+    // Draw lead dot
+    ctxCursor.beginPath();
+    ctxCursor.arc(dots[0].x, dots[0].y, hoverState ? 12 : 4, 0, Math.PI * 2);
+    ctxCursor.fillStyle = hoverState ? 'rgba(0, 229, 163, 0.9)' : 'rgba(255, 92, 35, 0.9)';
+    ctxCursor.shadowColor = hoverState ? 'rgba(0, 229, 163, 0.4)' : 'rgba(255, 92, 35, 0.4)';
+    ctxCursor.shadowBlur = hoverState ? 12 : 4;
+    ctxCursor.fill();
+    ctxCursor.shadowBlur = 0; // reset
+
+    requestAnimationFrame(updateCursor);
+  }
+  updateCursor();
+
+  // ─── DYNAMIC FLUID CANVAS BACKGROUND (Trigonometric Morphing Blobs) ───
+  const bgCanvas = document.getElementById('bg-canvas');
+  const ctxBg = bgCanvas.getContext('2d');
+  let time = 0;
+
+  function resizeBgCanvas() {
+    bgCanvas.width = window.innerWidth;
+    bgCanvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeBgCanvas);
+  resizeBgCanvas();
+
+  function drawBgCanvas() {
+    ctxBg.fillStyle = 'rgba(7, 7, 8, 0.15)'; // slightly clear background
+    ctxBg.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+    time += 0.003;
+
+    // Organic coordinates calculation
+    const cx1 = bgCanvas.width * (0.5 + 0.25 * Math.sin(time * 0.7 + Math.cos(time * 0.5)));
+    const cy1 = bgCanvas.height * (0.5 + 0.25 * Math.cos(time * 0.6 + Math.sin(time * 0.8)));
+
+    const cx2 = bgCanvas.width * (0.5 + 0.3 * Math.sin(time * 0.5 - 2));
+    const cy2 = bgCanvas.height * (0.5 + 0.2 * Math.cos(time * 0.8 + 1));
+
+    // Gradient 1: Tangerine
+    let grad1 = ctxBg.createRadialGradient(cx1, cy1, 10, cx1, cy1, Math.max(bgCanvas.width, bgCanvas.height) * 0.4);
+    grad1.addColorStop(0, 'rgba(255, 92, 35, 0.08)');
+    grad1.addColorStop(0.5, 'rgba(255, 92, 35, 0.01)');
+    grad1.addColorStop(1, 'transparent');
+
+    // Gradient 2: Emerald/Violet overlap
+    let grad2 = ctxBg.createRadialGradient(cx2, cy2, 10, cx2, cy2, Math.max(bgCanvas.width, bgCanvas.height) * 0.35);
+    grad2.addColorStop(0, 'rgba(142, 45, 226, 0.07)');
+    grad2.addColorStop(0.5, 'rgba(0, 229, 163, 0.015)');
+    grad2.addColorStop(1, 'transparent');
+
+    ctxBg.save();
+    ctxBg.globalCompositeOperation = 'screen';
+    ctxBg.fillStyle = grad1;
+    ctxBg.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+    ctxBg.fillStyle = grad2;
+    ctxBg.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+    ctxBg.restore();
+
+    requestAnimationFrame(drawBgCanvas);
+  }
+  drawBgCanvas();
+
+  // ─── HERO FLUID BLOB CANVAS ───
+  const fluidCanvas = document.getElementById('fluid-canvas');
+  const ctxFluid = fluidCanvas.getContext('2d');
+  fluidCanvas.width = 220;
+  fluidCanvas.height = 220;
+  let fluidTime = 0;
+
+  function drawFluidBlob() {
+    ctxFluid.clearRect(0, 0, 220, 220);
+    fluidTime += 0.015;
+
+    const centerX = 110;
+    const centerY = 110;
+    const baseRadius = 74;
+
+    ctxFluid.beginPath();
+    
+    // Create organic morphing circle using trigonometric vertices
+    for (let angle = 0; angle < Math.PI * 2; angle += 0.05) {
+      // 3 overlapping frequencies for organic fluidity
+      const offset = 14 * Math.sin(angle * 3 + fluidTime) + 
+                     6 * Math.sin(angle * 7 - fluidTime * 0.8) +
+                     3 * Math.cos(angle * 2 + fluidTime * 1.5);
+      
+      const r = baseRadius + offset;
+      const x = centerX + r * Math.cos(angle);
+      const y = centerY + r * Math.sin(angle);
+
+      if (angle === 0) {
+        ctxFluid.moveTo(x, y);
+      } else {
+        ctxFluid.lineTo(x, y);
+      }
+    }
+    ctxFluid.closePath();
+
+    // Fill with a gorgeous fluid gradient
+    let grad = ctxFluid.createLinearGradient(0, 0, 220, 220);
+    grad.addColorStop(0, 'rgba(255, 92, 35, 0.95)');
+    grad.addColorStop(0.5, 'rgba(142, 45, 226, 0.9)');
+    grad.addColorStop(1, 'rgba(0, 229, 163, 0.85)');
+
+    ctxFluid.fillStyle = grad;
+    ctxFluid.shadowColor = 'rgba(255, 92, 35, 0.35)';
+    ctxFluid.shadowBlur = 24;
+    ctxFluid.fill();
+    ctxFluid.shadowBlur = 0; // reset
+
+    requestAnimationFrame(drawFluidBlob);
+  }
+  drawFluidBlob();
+
+  // ─── BENTO CARD HOVER LIGHT SHEEN EFFECT ───
+  document.querySelectorAll('.bento-card').forEach(card => {
+    const glow = card.querySelector('.card-glow');
+    if (!glow) return;
+
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      glow.style.left = `${x}px`;
+      glow.style.top = `${y}px`;
+    });
+  });
+
+  // ─── 3D PARALLAX TILT EFFECT ───
+  document.querySelectorAll('.expertise-card, .tools-card-schematic').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      
+      // Rotate up to 6 degrees max
+      const rotateX = ((centerY - y) / centerY) * 4.5;
+      const rotateY = ((x - centerX) / centerX) * 4.5;
+
+      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    });
+
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+      card.style.transition = 'transform 0.5s ease';
+    });
+
+    card.addEventListener('mouseenter', () => {
+      card.style.transition = 'none';
+    });
+  });
+
+  // ─── INTERACTIVE WORKFLOW PIPELINE NODES ───
+  const pipelineNodes = document.querySelectorAll('.pipeline-node');
+  const pipelineFill = document.getElementById('pipeline-progress');
+  const pipelinePanel = document.getElementById('pipeline-panel');
+
+  const pipelineSteps = [
+    {
+      title: "Fabric Sourcing & GSM Audits",
+      desc: "Liaising with top-tier mills to audit yarn quality, count, fabric density (GSM), and stretch recovery values. Setting strict specs before a single spindle rotates.",
+      progress: "25%"
+    },
+    {
+      title: "Technical Specification Packing",
+      desc: "Engineering digital blueprint blueprints in Adobe Illustrator. Compiling measurements, stitching specifications (SPI), tolerances, and construction layouts so no design integrity is compromised.",
+      progress: "50%"
+    },
+    {
+      title: "Pre-Production Sample Auditing",
+      desc: "Conducting rigorous wash tests, dimensional stability checks, fit diagnostics, and trim approvals on size sets. Ensuring factory blueprints map precisely to actual fabrics.",
+      progress: "75%"
+    },
+    {
+      title: "Factory Floor Integration & QC",
+      desc: "Deploying directly to production lines to calibrate stitching guides, synchronize sewing schedules, check critical stitch runs, and conduct pre-final inspection reviews.",
+      progress: "90%"
+    },
+    {
+      title: "E-Commerce Digital Listing & Launch",
+      desc: "Bridging physical products to digital platforms (Myntra, Ajio, Shopify). Synthesizing product listings, catalog details, attributes, and shelf optimizations for maximum conversion performance.",
+      progress: "100%"
+    }
+  ];
+
+  pipelineNodes.forEach(node => {
+    node.addEventListener('mouseenter', () => {
+      const stepIndex = parseInt(node.getAttribute('data-step'));
+      
+      // Update nodes active state
+      pipelineNodes.forEach((n, idx) => {
+        if (idx <= stepIndex) {
+          n.classList.add('active');
+        } else {
+          n.classList.remove('active');
+        }
+      });
+
+      // Update fill line
+      pipelineFill.style.width = pipelineSteps[stepIndex].progress;
+
+      // Update text details with micro-animation
+      pipelinePanel.style.opacity = 0;
+      pipelinePanel.style.transform = 'translateY(6px)';
+      
+      setTimeout(() => {
+        pipelinePanel.innerHTML = `
+          <div class="pipeline-panel-title">
+            <span class="tool-badge-dot" style="background:var(--accent-emerald);box-shadow: 0 0 6px var(--accent-emerald)"></span>
+            ${pipelineSteps[stepIndex].title}
+          </div>
+          <div class="pipeline-panel-desc">${pipelineSteps[stepIndex].desc}</div>
+        `;
+        pipelinePanel.style.opacity = 1;
+        pipelinePanel.style.transform = 'translateY(0)';
+      }, 150);
+    });
+  });
+
+  // ─── INTERACTIVE GARMENT TECH PACK SCHEMATIC ───
+  const pins = document.querySelectorAll('.schematic-pin');
+  const specName = document.getElementById('spec-name');
+  const specVal = document.getElementById('spec-val');
+  const specTolerance = document.getElementById('spec-tolerance');
+  const specDesc = document.getElementById('spec-desc');
+
+  const specData = {
+    collar: {
+      name: "Collar Circumference & Stand Height",
+      val: "42.0 cm (Size M base)",
+      tolerance: "+/- 0.25 cm",
+      desc: "Interlining stand must be fused evenly under calibrated heat to avoid post-wash fabric puckering. Double needle collar lockstitch must track exactly 1/16\" from outer shell border."
+    },
+    sleeve: {
+      name: "Sleeve Armhole Drop & Edge Stitch",
+      val: "25.5 cm straight length line",
+      tolerance: "+/- 0.30 cm",
+      desc: "Sewn using 5-thread safety flatlock overedge seam. Anchor point must utilize structural clear tape support overlay inside body fabric to prevent shoulder stretching."
+    },
+    chest: {
+      name: "Chest Width (1\" Below Armhole Pit)",
+      val: "54.0 cm (Half-chest spec)",
+      tolerance: "+/- 0.50 cm",
+      desc: "Primary alignment check during initial sewing line set-up. Fabric must lie completely flat on inspection table without weft tension warping. Stitch rate set to 14 SPI."
+    },
+    pocket: {
+      name: "Chest Pocket Centering & Reinforcement",
+      val: "14.0 cm Height x 12.0 cm Width",
+      tolerance: "+/- 0.15 cm",
+      desc: "Pocket corner stress points require dual bartack lock stitches to prevent fabric shear. Top edge hem must wrap exactly 1.5 cm around standard cardboard template before assembly."
+    }
+  };
+
+  pins.forEach(pin => {
+    pin.addEventListener('click', () => {
+      // Toggle pins active
+      pins.forEach(p => p.classList.remove('active'));
+      pin.classList.add('active');
+
+      const targetData = specData[pin.getAttribute('data-pin')];
+
+      // Animate Readout shift
+      const readout = document.getElementById('schematic-readout');
+      readout.style.opacity = 0.2;
+      readout.style.transform = 'scale(0.98)';
+      
+      setTimeout(() => {
+        specName.innerText = targetData.name;
+        specVal.innerText = targetData.val;
+        specTolerance.innerText = targetData.tolerance;
+        specDesc.innerText = targetData.desc;
+        
+        readout.style.opacity = 1;
+        readout.style.transform = 'scale(1)';
+      }, 180);
+    });
+  });
+
+  // ─── REVEAL ON SCROLL & STATS TRIGGER ───
   const reveals = document.querySelectorAll('.reveal');
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e, i) => {
-      if (e.isIntersecting) {
-        setTimeout(() => e.target.classList.add('visible'), i * 80);
-        io.unobserve(e.target);
+  
+  const scrollObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+
+        // Check if this is the stats card, trigger counter animation
+        if (entry.target.classList.contains('about-card-stats')) {
+          animateNumbers();
+        }
+
+        // Check if this is the proficiency card, trigger slide animation
+        if (entry.target.classList.contains('tools-card-proficiency')) {
+          animateProficiencySliders();
+        }
+
+        scrollObserver.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.12 });
-  reveals.forEach(r => io.observe(r));
+  }, { threshold: 0.15 });
+
+  reveals.forEach(r => scrollObserver.observe(r));
+
+  // Ticking metrics countup
+  function animateNumbers() {
+    document.querySelectorAll('.stat-number').forEach(stat => {
+      const countTo = parseInt(stat.getAttribute('data-count'));
+      const span = stat.querySelector('span');
+      let currentVal = 0;
+      const duration = 1200; // ms
+      const increment = countTo / (duration / 16); // 60 FPS estimate
+      
+      const timer = setInterval(() => {
+        currentVal += increment;
+        if (currentVal >= countTo) {
+          clearInterval(timer);
+          span.innerText = countTo;
+        } else {
+          span.innerText = Math.floor(currentVal);
+        }
+      }, 16);
+    });
+  }
+
+  // Slide-in Skill bars
+  function animateProficiencySliders() {
+    document.querySelectorAll('.prof-slider-fill').forEach(fill => {
+      const percentVal = fill.getAttribute('data-percent');
+      fill.style.width = percentVal;
+    });
+  }
+
+  // ─── REAL-TIME SYSTEM CLOCK ───
+  function updateLiveClock() {
+    const timeElement = document.getElementById('live-time');
+    if (!timeElement) return;
+    
+    const now = new Date();
+    // Convert to local time of Bengaluru node (IST is UTC + 5:30)
+    let hours = now.getHours().toString().padStart(2, '0');
+    let minutes = now.getMinutes().toString().padStart(2, '0');
+    let seconds = now.getSeconds().toString().padStart(2, '0');
+    
+    timeElement.innerText = `${hours}:${minutes}:${seconds}`;
+  }
+  setInterval(updateLiveClock, 1000);
+  updateLiveClock();
+
+  // ─── CHARACTER SCRAMBLE EFFECT FOR HEADLINE ───
+  class TextScrambler {
+    constructor(el) {
+      this.el = el;
+      this.chars = '!<>-_\\/[]{}—=+*^?#________';
+      this.update = this.update.bind(this);
+    }
+    
+    setText(newText) {
+      const oldText = this.el.innerText;
+      const length = Math.max(oldText.length, newText.length);
+      const promise = new Promise((resolve) => this.resolve = resolve);
+      this.queue = [];
+      for (let i = 0; i < length; i++) {
+        const from = oldText[i] || '';
+        const to = newText[i] || '';
+        const start = Math.floor(Math.random() * 40);
+        const end = start + Math.floor(Math.random() * 40);
+        this.queue.push({ from, to, start, end });
+      }
+      cancelAnimationFrame(this.frameRequest);
+      this.frame = 0;
+      this.update();
+      return promise;
+    }
+    
+    update() {
+      let output = '';
+      let complete = 0;
+      for (let i = 0, n = this.queue.length; i < n; i++) {
+        let { from, to, start, end, char } = this.queue[i];
+        if (this.frame >= end) {
+          complete++;
+          output += to;
+        } else if (this.frame >= start) {
+          if (!char || Math.random() < 0.28) {
+            char = this.randomChar();
+            this.queue[i].char = char;
+          }
+          output += `<span style="color:var(--accent-tangerine)">${char}</span>`;
+        } else {
+          output += from;
+        }
+      }
+      this.el.innerHTML = output;
+      if (complete === this.queue.length) {
+        this.resolve();
+      } else {
+        this.frameRequest = requestAnimationFrame(this.update);
+        this.frame++;
+      }
+    }
+    
+    randomChar() {
+      return this.chars[Math.floor(Math.random() * this.chars.length)];
+    }
+  }
+
+  // Trigger character scramble on page load
+  const nameElement = document.getElementById('headline-name');
+  if (nameElement) {
+    const span = nameElement.querySelector('span');
+    const nameScrambler = new TextScrambler(span);
+    setTimeout(() => {
+      nameScrambler.setText('Shreyas');
+    }, 600);
+
+    // scramble again when clicked!
+    nameElement.addEventListener('mouseenter', () => {
+      if (Math.random() > 0.5) {
+        nameScrambler.setText('Shreyas');
+      }
+    });
+  }
 </script>
 </body>
 </html>
