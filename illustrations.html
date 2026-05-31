@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HP Shreyas — Style Patterns &amp; Technical Illustrations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-obsidian: #070708;
+    --bg-card: rgba(18, 18, 20, 0.55);
+    --bg-card-hover: rgba(26, 26, 30, 0.75);
+    --card-border: rgba(255, 255, 255, 0.05);
+    --card-border-hover: rgba(255, 92, 35, 0.2);
+    --accent-tangerine: #ff5c23;
+    --accent-tangerine-glow: rgba(255, 92, 35, 0.15);
+    --accent-emerald: #00e5a3;
+    --accent-emerald-glow: rgba(0, 229, 163, 0.2);
+    --accent-violet: #8e2de2;
+    --text-primary: #ffffff;
+    --text-muted: #8a8a93;
+    --text-dim: #5c5c64;
+    --font-sans: 'Outfit', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+    --font-serif: 'DM Serif Display', serif;
+  }
+
+  body {
+    background: var(--bg-obsidian);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    cursor: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* CUSTOM CANVAS CURSOR */
+  #pointer-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* NOISE OVERLAY */
+  .noise-overlay {
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.75;
+  }
+
+  /* INTERACTIVE BG CANVAS */
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.45;
+  }
+
+  .grid-underlay {
+    position: fixed;
+    inset: 0;
+    background-size: 40px 40px;
+    background-image: 
+      linear-gradient(to right, rgba(255, 255, 255, 0.012) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.012) 1px, transparent 1px);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* ─── NAVIGATION ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 40px;
+    z-index: 100;
+    background: rgba(7, 7, 8, 0.45);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+  }
+  .nav-logo {
+    font-family: var(--font-mono);
+    font-size: 13px; font-weight: 700; letter-spacing: 0.15em;
+    color: var(--text-primary); text-transform: uppercase;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .nav-logo-dot {
+    width: 6px; height: 6px;
+    background: var(--accent-tangerine);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--accent-tangerine);
+    animation: pulseGlow 2s infinite;
+  }
+  .btn-back-nav {
+    font-family: var(--font-mono);
+    font-size: 11px; letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 10px 20px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.01);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .btn-back-nav:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--accent-tangerine);
+    transform: translateX(-4px);
+  }
+
+  /* ─── SHOWCASE CONTAINER ─── */
+  #archive-section {
+    padding: 140px 40px 60px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .archive-header {
+    max-width: 1300px;
+    width: 100%;
+    margin-bottom: 32px;
+  }
+  .archive-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent-tangerine);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: block;
+  }
+  .archive-title {
+    font-size: clamp(24px, 3.8vw, 48px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .archive-title em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--accent-tangerine);
+    font-weight: 400;
+  }
+
+  /* BENTO GRID */
+  .archive-grid {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 1300px;
+    width: 100%;
+  }
+
+  .archive-card {
+    background: var(--bg-card);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(16px);
+    transition: border-color 0.4s, background-color 0.4s, box-shadow 0.4s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .archive-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--card-border-hover);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 1px 1px var(--accent-tangerine-glow);
+  }
+
+  .card-glow {
+    position: absolute;
+    width: 250px; height: 250px;
+    background: radial-gradient(circle, rgba(255, 92, 35, 0.08) 0%, transparent 70%);
+    pointer-events: none;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity 0.5s;
+    z-index: 1;
+  }
+  .archive-card:hover .card-glow { opacity: 1; }
+
+  /* Left PDF Viewer (Col-Span 2, Height 82vh) */
+  .card-viewer {
+    grid-column: span 2;
+    height: 82vh;
+    padding: 16px;
+  }
+  .pdf-viewport-container {
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    background: rgba(0,0,0,0.2);
+    overflow: hidden;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Right Specs Card (Col-Span 1) */
+  .card-specs-summary {
+    grid-column: span 1;
+    height: 82vh;
+    justify-content: flex-start;
+    gap: 32px;
+  }
+  .spec-summary-header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    padding-bottom: 16px;
+  }
+  .spec-summary-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--accent-emerald);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .spec-summary-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 6px;
+  }
+  .spec-attributes-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    flex-grow: 1;
+  }
+  .spec-attr-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .spec-attr-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--accent-tangerine);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .spec-attr-val {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-primary);
+  }
+  .spec-attr-desc {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .btn-print-download {
+    width: 100%;
+    text-align: center;
+    background: var(--accent-tangerine);
+    color: var(--text-primary);
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    border: 1px solid transparent;
+    z-index: 2;
+  }
+  .btn-print-download:hover {
+    background: #e04a14;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 92, 35, 0.4);
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.02);
+    background: #040405;
+    padding: 30px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .footer-left {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 0.8; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.15); }
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 1024px) {
+    .archive-grid { grid-template-columns: 1fr; }
+    .card-viewer { grid-column: span 1; height: 60vh; }
+    .card-specs-summary { grid-column: span 1; height: auto; min-height: 480px; }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    #archive-section { padding: 100px 20px 40px; }
+    footer { flex-direction: column; gap: 12px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="noise-overlay"></div>
+<canvas id="pointer-canvas"></canvas>
+<canvas id="bg-canvas"></canvas>
+<div class="grid-underlay"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-dot"></div>
+    HP Shreyas
+  </div>
+  <a href="index.html#expertise-section" class="btn-back-nav">← Back to Portfolio</a>
+</nav>
+
+<!-- ARCHIVE SECTION -->
+<section id="archive-section">
+  <div class="archive-header">
+    <span class="archive-label">Technical Blueprint Archive</span>
+    <h1 class="archive-title">Style Patterns &amp; <em>Illustrations</em></h1>
+  </div>
+
+  <div class="archive-grid">
+    <!-- Left Card: Full PDF Viewer -->
+    <div class="archive-card card-viewer">
+      <div class="card-glow"></div>
+      <div class="pdf-viewport-container">
+        <!-- Multi-compatibility PDF embed framework -->
+        <object data="Style Patterns [Recovered] copy.pdf" type="application/pdf" width="100%" height="100%">
+          <iframe src="Style Patterns [Recovered] copy.pdf" width="100%" height="100%" style="border: none;">
+            This browser does not support inline PDF viewing. Please download the document to inspect.
+          </iframe>
+        </object>
+      </div>
+    </div>
+
+    <!-- Right Card: Specifications Overview -->
+    <div class="archive-card card-specs-summary">
+      <div class="card-glow"></div>
+      
+      <div class="spec-summary-header">
+        <span class="spec-summary-label">DOCUMENT SUMMARY</span>
+        <h2 class="spec-summary-title">Technical Index Parameters</h2>
+      </div>
+
+      <div class="spec-attributes-stack">
+        <div class="spec-attr-item">
+          <span class="spec-attr-label">GARMENT CLASSIFICATION</span>
+          <span class="spec-attr-val">Menswear Tailored &amp; Utility Apparel</span>
+        </div>
+        <div class="spec-attr-item">
+          <span class="spec-attr-label">DRAFTING BASE</span>
+          <span class="spec-attr-val">Vector blueprints generated on Adobe Illustrator CAD</span>
+        </div>
+        <div class="spec-attr-item">
+          <span class="spec-attr-label">SEWING DETAILS</span>
+          <span class="spec-attr-val">12-14 SPI, flatlock seam allowances, dual-needle topstitching</span>
+        </div>
+        <div class="spec-attr-item">
+          <span class="spec-attr-label">FABRIC INTEGRATION</span>
+          <span class="spec-attr-desc">
+            Contains specific material shrinkage ratios, sewing tensions for knitted/woven structures, and critical fusible pocket interfacing parameters.
+          </span>
+        </div>
+      </div>
+
+      <!-- Action button to launch printable PDF -->
+      <a href="Style Patterns [Recovered] copy.pdf" target="_blank" class="btn-print-download">
+        Download Original PDF
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">
+    HP Shreyas &copy; 2026 // Production Merchandiser
+  </div>
+  <div class="footer-right">
+    <span>Namma Bengaluru</span>
+  </div>
+</footer>
+
+<script>
+  // ─── SPRING CURSOR TRAIL PHYSICS ───
+  const cursorCanvas = document.getElementById('pointer-canvas');
+  const ctxCursor = cursorCanvas.getContext('2d');
+
+  let mouse = { x: 0, y: 0 };
+  let dots = [];
+  const totalDots = 6;
+  const spring = 0.22;
+  const friction = 0.55;
+
+  // Set initial coordinates
+  for (let i = 0; i < totalDots; i++) {
+    dots.push({ x: 0, y: 0, vx: 0, vy: 0, r: 8 - i * 1.1 });
+  }
+
+  function resizeCursorCanvas() {
+    cursorCanvas.width = window.innerWidth;
+    cursorCanvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCursorCanvas);
+  resizeCursorCanvas();
+
+  window.addEventListener('mousemove', (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+  });
+
+  function updateCursor() {
+    ctxCursor.clearRect(0, 0, cursorCanvas.width, cursorCanvas.height);
+
+    // Dynamic scale depending on what the mouse is hovering
+    let hoverState = false;
+    const hoveredElement = document.elementFromPoint(mouse.x, mouse.y);
+    if (hoveredElement && (hoveredElement.closest('a') || hoveredElement.closest('button') || hoveredElement.closest('.btn-back-nav') || hoveredElement.closest('.btn-print-download'))) {
+      hoverState = true;
+    }
+
+    // Lead node follows mouse
+    dots[0].x += (mouse.x - dots[0].x) * 0.45;
+    dots[0].y += (mouse.y - dots[0].y) * 0.45;
+
+    // Outer segments follow each other using spring math
+    for (let i = 1; i < totalDots; i++) {
+      let targetX = dots[i-1].x;
+      let targetY = dots[i-1].y;
+
+      let ax = (targetX - dots[i].x) * spring;
+      let ay = (targetY - dots[i].y) * spring;
+
+      dots[i].vx = (dots[i].vx + ax) * friction;
+      dots[i].vy = (dots[i].vy + ay) * friction;
+
+      dots[i].x += dots[i].vx;
+      dots[i].y += dots[i].vy;
+    }
+
+    // Draw the spring trail
+    ctxCursor.beginPath();
+    ctxCursor.moveTo(dots[0].x, dots[0].y);
+    for (let i = 1; i < totalDots - 1; i++) {
+      const xc = (dots[i].x + dots[i+1].x) / 2;
+      const yc = (dots[i].y + dots[i+1].y) / 2;
+      ctxCursor.quadraticCurveTo(dots[i].x, dots[i].y, xc, yc);
+    }
+    
+    ctxCursor.strokeStyle = hoverState ? 'rgba(0, 229, 163, 0.4)' : 'rgba(255, 92, 35, 0.4)';
+    ctxCursor.lineWidth = hoverState ? 4 : 2;
+    ctxCursor.lineCap = 'round';
+    ctxCursor.stroke();
+
+    // Draw lead dot
+    ctxCursor.beginPath();
+    ctxCursor.arc(dots[0].x, dots[0].y, hoverState ? 12 : 4, 0, Math.PI * 2);
+    ctxCursor.fillStyle = hoverState ? 'rgba(0, 229, 163, 0.9)' : 'rgba(255, 92, 35, 0.9)';
+    ctxCursor.shadowColor = hoverState ? 'rgba(0, 229, 163, 0.4)' : 'rgba(255, 92, 35, 0.4)';
+    ctxCursor.shadowBlur = hoverState ? 12 : 4;
+    ctxCursor.fill();
+    ctxCursor.shadowBlur = 0; // reset
+
+    requestAnimationFrame(updateCursor);
+  }
+  updateCursor();
+
+  // ─── DYNAMIC FLUID CANVAS BACKGROUND (Trigonometric Morphing Blobs) ───
+  const bgCanvas = document.getElementById('bg-canvas');
+  const ctxBg = bgCanvas.getContext('2d');
+  let time = 0;
+
+  function resizeBgCanvas() {
+    bgCanvas.width = window.innerWidth;
+    bgCanvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeBgCanvas);
+  resizeBgCanvas();
+
+  function drawBgCanvas() {
+    ctxBg.fillStyle = 'rgba(7, 7, 8, 0.15)'; // slightly clear background
+    ctxBg.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+    time += 0.003;
+
+    // Organic coordinates calculation
+    const cx1 = bgCanvas.width * (0.5 + 0.25 * Math.sin(time * 0.7 + Math.cos(time * 0.5)));
+    const cy1 = bgCanvas.height * (0.5 + 0.25 * Math.cos(time * 0.6 + Math.sin(time * 0.8)));
+
+    const cx2 = bgCanvas.width * (0.5 + 0.3 * Math.sin(time * 0.5 - 2));
+    const cy2 = bgCanvas.height * (0.5 + 0.2 * Math.cos(time * 0.8 + 1));
+
+    // Gradient 1: Tangerine
+    let grad1 = ctxBg.createRadialGradient(cx1, cy1, 10, cx1, cy1, Math.max(bgCanvas.width, bgCanvas.height) * 0.4);
+    grad1.addColorStop(0, 'rgba(255, 92, 35, 0.08)');
+    grad1.addColorStop(0.5, 'rgba(255, 92, 35, 0.01)');
+    grad1.addColorStop(1, 'transparent');
+
+    // Gradient 2: Emerald/Violet overlap
+    let grad2 = ctxBg.createRadialGradient(cx2, cy2, 10, cx2, cy2, Math.max(bgCanvas.width, bgCanvas.height) * 0.35);
+    grad2.addColorStop(0, 'rgba(142, 45, 226, 0.07)');
+    grad2.addColorStop(0.5, 'rgba(0, 229, 163, 0.015)');
+    grad2.addColorStop(1, 'transparent');
+
+    ctxBg.save();
+    ctxBg.globalCompositeOperation = 'screen';
+    ctxBg.fillStyle = grad1;
+    ctxBg.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+    ctxBg.fillStyle = grad2;
+    ctxBg.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+    ctxBg.restore();
+
+    requestAnimationFrame(drawBgCanvas);
+  }
+  drawBgCanvas();
+
+  // ─── BENTO CARD HOVER LIGHT SHEEN EFFECT ───
+  document.querySelectorAll('.archive-card').forEach(card => {
+    const glow = card.querySelector('.card-glow');
+    if (!glow) return;
+
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      glow.style.left = `${x}px`;
+      glow.style.top = `${y}px`;
+    });
+  });
+
+  // ─── 3D PARALLAX TILT EFFECT ───
+  document.querySelectorAll('.archive-card').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      
+      // Rotate up to 4 degrees max
+      const rotateX = ((centerY - y) / centerY) * 4;
+      const rotateY = ((x - centerX) / centerX) * 4;
+
+      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    });
+
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+      card.style.transition = 'transform 0.5s ease';
+    });
+
+    card.addEventListener('mouseenter', () => {
+      card.style.transition = 'none';
+    });
+  });
+</script>
+</body>
+</html>
