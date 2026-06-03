@@ -1531,7 +1531,7 @@
       <div class="card-label"><span>04 //</span> Key Metrics</div>
       <div class="stats-stack">
         <div class="stat-block">
-          <div class="stat-number" data-count="3"><span>0</span>+</div>
+          <div class="stat-number" data-count="1.5"><span>0</span>+</div>
           <div class="stat-info">
             <span class="stat-title">Years Experience</span>
             <span class="stat-subtitle">E-commerce & Production</span>
@@ -2236,8 +2236,9 @@
   // Ticking metrics countup
   function animateNumbers() {
     document.querySelectorAll('.stat-number').forEach(stat => {
-      const countTo = parseInt(stat.getAttribute('data-count'));
+      const countTo = parseFloat(stat.getAttribute('data-count'));
       const span = stat.querySelector('span');
+      const isDecimal = countTo % 1 !== 0;
       let currentVal = 0;
       const duration = 1200; // ms
       const increment = countTo / (duration / 16); // 60 FPS estimate
@@ -2246,9 +2247,9 @@
         currentVal += increment;
         if (currentVal >= countTo) {
           clearInterval(timer);
-          span.innerText = countTo;
+          span.innerText = isDecimal ? countTo.toFixed(1) : countTo;
         } else {
-          span.innerText = Math.floor(currentVal);
+          span.innerText = isDecimal ? currentVal.toFixed(1) : Math.floor(currentVal);
         }
       }, 16);
     });
