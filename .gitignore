@@ -1,3 +1,6 @@
 # Standalone / Portable Tools
 git/
 bin/
+
+# Firebase cache
+.firebase/
